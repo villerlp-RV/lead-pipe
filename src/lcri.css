@@ -422,3 +422,8 @@
 .lcri-app .bell-kind--permissions { background: var(--muted); }
 .lcri-app .bell-empty { padding: 18px 12px; margin: 0; }
 .lcri-app .bell-panel--pinned { position: fixed; left: 12px; right: 12px; width: auto; max-height: 70vh; }
+/* Demo video */
+.lcri-app .modal--wide { width: min(960px, calc(100vw - 32px)); }
+.lcri-app .demo-wrap { padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 8px; }
+.lcri-app .demo-video { width: 100%; aspect-ratio: 16 / 9; background: #0f2a3a; border-radius: 6px; display: block; }
+.lcri-app .demo-note { margin: 0; font-size: .85rem; max-width: none; text-align: left; }

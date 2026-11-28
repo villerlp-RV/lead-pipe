@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { useData } from "@/lib/DataContext";
 import { daysToDeadline } from "@/lib/lcri";
 import NotificationBell from "@/components/lcri/Notifications";
+import DemoVideoButton from "@/components/lcri/DemoVideo";
 
 const NAV = [
   { to: "/", label: "Portfolio", exact: true },
@@ -85,7 +86,8 @@ export default function AppShell({ children }) {
           LineTally · SKC Software Solutions ·{" "}
           <a href="https://linetally.com/privacy/" target="_blank" rel="noreferrer">Privacy</a> ·{" "}
           <a href="https://linetally.com/terms/" target="_blank" rel="noreferrer">Terms</a> ·{" "}
-          <a href="https://linetally.com/support/" target="_blank" rel="noreferrer">Support</a>
+          <a href="https://linetally.com/support/" target="_blank" rel="noreferrer">Support</a> ·{" "}
+          <DemoVideoButton variant="link" label="Demo" />
         </span>
       </footer>
     </div>
