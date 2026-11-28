@@ -8,6 +8,7 @@ import { Kpi, Legend, MaterialBar, Modal, ReadinessPill } from "@/components/lcr
 import SystemForm from "@/components/lcri/SystemForm";
 import ReportButton from "@/components/lcri/ReportButton";
 import { portfolioReport } from "@/lib/report";
+import DemoVideoButton from "@/components/lcri/DemoVideo";
 import { FilterBar } from "@/components/lcri/FilterBar";
 import { EMPTY_SYSTEM_FILTER, filterSystems, isFiltered, statesOf } from "@/lib/filters";
 import {
@@ -117,9 +118,13 @@ export default function Portfolio() {
               <button type="button" className="btn" onClick={loadExamples} disabled={busy}>
                 {busy ? "Adding examples…" : "Load example data"}
               </button>
+              <DemoVideoButton />
             </div>
           ) : (
-            <p className="muted">Your team owner hasn&apos;t given you Write access, so you can&apos;t add systems.</p>
+            <>
+              <p className="muted">Your team owner hasn&apos;t given you Write access, so you can&apos;t add systems.</p>
+              <div className="actions actions--center"><DemoVideoButton /></div>
+            </>
           )}
         </div>
       ) : (

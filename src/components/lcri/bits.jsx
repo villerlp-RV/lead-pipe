@@ -55,7 +55,7 @@ export function Kpi({ value, label, tone }) {
 }
 
 // Accessible modal built on <dialog>.
-export function Modal({ open, title, onClose, children }) {
+export function Modal({ open, title, onClose, children, wide = false }) {
   const ref = useRef(null);
   useEffect(() => {
     const d = ref.current;
@@ -64,7 +64,7 @@ export function Modal({ open, title, onClose, children }) {
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} className="modal" onClose={onClose} aria-labelledby="modal-title">
+    <dialog ref={ref} className={wide ? "modal modal--wide" : "modal"} onClose={onClose} aria-labelledby="modal-title">
       <div className="modal-h">
         <h3 id="modal-title">{title}</h3>
         <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
