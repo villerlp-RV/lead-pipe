@@ -10,10 +10,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%231f6f9a' stroke-width='5'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23b4582b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap">
+<script>(function(){try{var t=localStorage.getItem("lt-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <style>
 :root { --bg:#f3f6f8; --surface:#fff; --ink:#15232d; --muted:#52636e; --line:#d6dfe5; --water:#1f6f9a; --copper:#b4582b;
   --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace; }
-@media (prefers-color-scheme: dark) { :root { --bg:#0f171d; --surface:#16222b; --ink:#e4ecf1; --muted:#9db0bc; --line:#2a3a46; --water:#5fb0dc; --copper:#e08a5a; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0f171d; --surface:#16222b; --ink:#e4ecf1; --muted:#9db0bc; --line:#2a3a46; --water:#5fb0dc; --copper:#e08a5a; } }
+:root[data-theme="dark"] { --bg:#0f171d; --surface:#16222b; --ink:#e4ecf1; --muted:#9db0bc; --line:#2a3a46; --water:#5fb0dc; --copper:#e08a5a; color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
 *,*::before,*::after { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--f-body); font-size:17px; line-height:1.6; }
 a { color:var(--water); }
@@ -55,6 +58,8 @@ h2 { scroll-margin-top:16px; }
 footer { border-top:1px solid var(--line); padding:24px 0 calc(24px + env(safe-area-inset-bottom,0px)); color:var(--muted); font-size:.9rem; }
 footer .wrap { max-width:1140px; display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between; }
 footer a { color:var(--muted); }
+.theme-btn { display:inline-grid; place-items:center; width:38px; height:38px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); cursor:pointer; padding:0; flex:none; }
+.theme-btn:hover { background:var(--sunk, var(--bg)); }
 </style>
 </head>
 <body>
@@ -67,6 +72,7 @@ footer a { color:var(--muted); }
     <a href="/privacy/">Privacy</a>
     <a href="/terms/">Terms</a>
   </nav>
+  <button type="button" class="theme-btn" data-theme-toggle aria-label="Theme: auto (follows your device). Switch to light." title="Theme: auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></button>
 </div></header>
 <main><div class="wrap">
 
@@ -103,5 +109,35 @@ footer a { color:var(--muted); }
   <span>© 2026 SKC Software Solutions · LineTally</span>
   <span><a href="/resources/">Resources</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/support/">Support</a></span>
 </div></footer>
+<script>
+/* Theme: auto (follow the device), light or dark. Saved on this device. */
+(function () {
+  var KEY = "lt-theme", ORDER = ["auto", "light", "dark"];
+  var ICONS = {
+    auto: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    dark: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
+  };
+  var LABEL = { auto: "auto (follows your device)", light: "light", dark: "dark" };
+  function get() { try { var t = localStorage.getItem(KEY); return ORDER.indexOf(t) > 0 ? t : "auto"; } catch (e) { return "auto"; } }
+  function set(t) {
+    try { if (t === "auto") localStorage.removeItem(KEY); else localStorage.setItem(KEY, t); } catch (e) {}
+    if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
+    paint(t);
+  }
+  function paint(t) {
+    var next = ORDER[(ORDER.indexOf(t) + 1) % 3];
+    document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
+      b.querySelector("svg").innerHTML = ICONS[t];
+      b.setAttribute("aria-label", "Theme: " + LABEL[t] + ". Switch to " + next + ".");
+      b.title = "Theme: " + LABEL[t] + " \u00b7 click for " + next;
+    });
+  }
+  document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
+    b.addEventListener("click", function () { var t = get(); set(ORDER[(ORDER.indexOf(t) + 1) % 3]); });
+  });
+  paint(get());
+})();
+</script>
 </body>
 </html>
