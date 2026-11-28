@@ -239,7 +239,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
         <p>The compliance dashboard, assigning a system&rsquo;s unknown lines in one step, a tech recording a visit with timestamped, GPS-tagged photos, then emailing notices and reports from the office.</p>
       </div>
       <div class="demo-frame">
-        <video controls playsinline preload="metadata" poster="assets/demo-poster.jpg?v=3" width="1280" height="720" aria-describedby="demo-desc">
+        <video id="demo-video" controls playsinline preload="metadata" poster="assets/demo-poster.jpg?v=3" data-light-src="assets/linetally-demo.mp4?v=3" data-light-poster="assets/demo-poster.jpg?v=3" data-dark-src="assets/linetally-demo-dark.mp4?v=1" data-dark-poster="assets/demo-poster-dark.jpg?v=1" width="1280" height="720" aria-describedby="demo-desc">
           <source src="assets/linetally-demo.mp4?v=3" type="video/mp4">
           Your browser can't play this video. <a href="assets/linetally-demo.mp4?v=3">Download the demo (MP4, 4.8 MB)</a>.
         </video>
@@ -501,6 +501,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
     try { if (t === "auto") localStorage.removeItem(KEY); else localStorage.setItem(KEY, t); } catch (e) {}
     if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
     paint(t);
+    document.dispatchEvent(new CustomEvent("lt-themechange"));
   }
   function paint(t) {
     var next = ORDER[(ORDER.indexOf(t) + 1) % 3];
@@ -514,6 +515,35 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
     b.addEventListener("click", function () { var t = get(); set(ORDER[(ORDER.indexOf(t) + 1) % 3]); });
   });
   paint(get());
+})();
+</script>
+<script>
+/* Demo video: play the dark recording when the page is dark. Swaps only while
+   paused (keeping the position), so a video someone is watching never jumps. */
+(function () {
+  var v = document.getElementById("demo-video");
+  if (!v) return;
+  var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function isDark() {
+    var t = document.documentElement.getAttribute("data-theme");
+    return t ? t === "dark" : !!(mq && mq.matches);
+  }
+  function pick() {
+    var mode = isDark() ? "dark" : "light";
+    if (v.getAttribute("data-mode") === mode || !v.paused) return;
+    var src = v.getAttribute("data-" + mode + "-src"), at = v.currentTime || 0;
+    v.setAttribute("data-mode", mode);
+    v.poster = v.getAttribute("data-" + mode + "-poster");
+    var s = v.querySelector("source");
+    if (s) s.src = src; else v.src = src;
+    v.load();
+    if (at > 0) v.addEventListener("loadedmetadata", function once() { v.removeEventListener("loadedmetadata", once); try { v.currentTime = Math.min(at, v.duration || at); } catch (e) {} });
+  }
+  v.setAttribute("data-mode", "light");
+  pick();
+  document.addEventListener("lt-themechange", pick);
+  if (mq && mq.addEventListener) mq.addEventListener("change", pick);
+  v.addEventListener("pause", pick);
 })();
 </script>
 </body>
