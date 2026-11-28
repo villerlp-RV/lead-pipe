@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
 import { BOOTSTRAP_GUARD_SCRIPT, reloadForNewVersion } from "@/lib/stale-build";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { DefaultCatchBoundary } from "@/components/DefaultCatchBoundary";
 import { NotFound } from "@/components/NotFound";
 import { Toaster } from "@/components/ui/sonner";
@@ -55,10 +56,12 @@ function RootComponent() {
 // The document. There is no index.html: the server renders <html> from here.
 function RootDocument({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         {/* Runs before any module is fetched: recovers a tab whose entry chunk is gone after a new version. */}
         <script dangerouslySetInnerHTML={{ __html: BOOTSTRAP_GUARD_SCRIPT }} />
+        {/* Light/dark choice, applied before paint so there is no flash. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <HeadContent />
       </head>
       {/* data-react-root: the builder's preview bridge looks for #root and falls back to this. */}
