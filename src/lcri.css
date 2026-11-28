@@ -427,3 +427,15 @@
 .lcri-app .demo-wrap { padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 8px; }
 .lcri-app .demo-video { width: 100%; aspect-ratio: 16 / 9; background: #0f2a3a; border-radius: 6px; display: block; }
 .lcri-app .demo-note { margin: 0; font-size: .85rem; max-width: none; text-align: left; }
+
+/* Clickable headline cards and section highlight */
+.lcri-app .kpi--btn { text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.lcri-app .kpi--btn:hover { border-color: var(--water); box-shadow: 0 4px 14px rgb(15 42 58 / .08); transform: translateY(-1px); }
+.lcri-app .kpi--btn:active { transform: none; }
+.lcri-app .card.is-flash { animation: lt-flash 1.6s ease-out; }
+@keyframes lt-flash { 0%, 35% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--water) 55%, transparent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .lcri-app .card.is-flash { animation: none; outline: 3px solid var(--water); } .lcri-app .kpi--btn:hover { transform: none; } }
+.lcri-app .card[tabindex="-1"]:focus { outline: none; }
+.lcri-app .compliance .seg { flex-wrap: wrap; }
+.lcri-app .seg--sm button { padding: 4px 9px; font-size: .8rem; }
+.lcri-app .compliance .card-h { flex-wrap: wrap; gap: 6px 12px; }
