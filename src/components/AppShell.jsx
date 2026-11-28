@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { useData } from "@/lib/DataContext";
 import { daysToDeadline } from "@/lib/lcri";
 import NotificationBell from "@/components/lcri/Notifications";
+import ThemeToggle from "@/components/ThemeToggle";
 import DemoVideoButton from "@/components/lcri/DemoVideo";
 
 const NAV = [
@@ -52,6 +53,7 @@ export default function AppShell({ children }) {
               {summary.total > 0 && `${summary.total} waiting to upload`}
             </Link>
           )}
+          <ThemeToggle className="icon-btn theme-btn" />
           <NotificationBell />
           <span className="who">
             {user?.full_name || user?.email}
