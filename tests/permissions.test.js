@@ -39,8 +39,10 @@ test("joining gives default permissions; only the owner can change them", async 
   assert.deepEqual([m.perm_read, m.perm_write, m.perm_edit], [true, true, false]);
 
   const owner = admin.db.User[0];
+  admin.db.Notification = [];
   await teams.setPermissions(admin, owner, { userId: "m", read: false, write: true, edit: true });
   assert.deepEqual([m.perm_read, m.perm_write, m.perm_edit], [false, true, true]);
+  assert.deepEqual([admin.db.Notification[0].user_id, admin.db.Notification[0].kind, admin.db.Notification[0].team_id], ["m", "permissions", owner.team_id]);
   const ov = await teams.overview(admin, owner);
   assert.deepEqual(ov.members.find((x) => x.id === "m").perms, { view: true, read: false, write: true, edit: true });
   assert.deepEqual(ov.members.find((x) => x.id === "o").perms, { view: true, read: true, write: true, edit: true });

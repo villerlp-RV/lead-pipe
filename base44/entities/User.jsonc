@@ -8,6 +8,11 @@
         "user"
       ]
     },
+    "notify_prefs": {
+      "type": "object",
+      "title": "Notification Preferences",
+      "description": "Which alerts the user wants (kind -> false to turn off) and whether to get the weekly digest (digest: false to opt out). Each user sets their own."
+    },
     "team_id": {
       "type": "string",
       "title": "Team ID",

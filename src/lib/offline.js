@@ -30,7 +30,7 @@ export function queuedVisit({ line, input, photos, files, user, now = new Date()
     },
     photos: photos || [], // Blobs; IndexedDB stores them as-is
     files: (files || []).map((f) => ({ blob: f, name: f.name, type: f.type, size: f.size })), // attachments
-    user: { full_name: user?.full_name || "", email: user?.email || "" },
+    user: { id: user?.id || "", full_name: user?.full_name || "", email: user?.email || "" },
     recordedAt: now.toISOString(),
     attempts: 0,
     error: null,

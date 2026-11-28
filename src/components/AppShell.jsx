@@ -4,6 +4,7 @@ import { useOffline } from "@/lib/OfflineQueue";
 import { useAuth } from "@/lib/AuthContext";
 import { useData } from "@/lib/DataContext";
 import { daysToDeadline } from "@/lib/lcri";
+import NotificationBell from "@/components/lcri/Notifications";
 import DemoVideoButton from "@/components/lcri/DemoVideo";
 
 const NAV = [
@@ -51,6 +52,7 @@ export default function AppShell({ children }) {
               {summary.total > 0 && `${summary.total} waiting to upload`}
             </Link>
           )}
+          <NotificationBell />
           <span className="who">
             {user?.full_name || user?.email}
             <button type="button" className="icon-btn" onClick={() => logout()} aria-label="Sign out" title="Sign out">

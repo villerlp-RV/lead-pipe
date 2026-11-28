@@ -24,6 +24,7 @@ export function assignPatch(member, assigner, now = new Date()) {
     assigned_to: member.id,
     assigned_to_name: member.name,
     assigned_by_name: assigner?.full_name || assigner?.email || "",
+    assigned_by: assigner?.id || null,
     assigned_at: now.toISOString(),
     assignment_status: "open",
     completed_at: null,
@@ -34,6 +35,7 @@ export const unassignPatch = () => ({
   assigned_to: null,
   assigned_to_name: null,
   assigned_by_name: null,
+  assigned_by: null,
   assigned_at: null,
   assignment_status: null,
 });

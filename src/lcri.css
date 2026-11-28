@@ -400,6 +400,28 @@
 .lcri-app .state-form select, .lcri-app .state-form input { padding: 7px 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); font: inherit; width: 100%; }
 .lcri-app .error-text { color: var(--crit); }
 
+/* Notifications */
+.lcri-app .bell { position: relative; }
+.lcri-app .bell-btn { position: relative; width: 36px; height: 36px; color: var(--ink); }
+.lcri-app .bell-badge { position: absolute; top: 2px; right: 1px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--crit); color: #fff; font-size: .68rem; font-weight: 700; line-height: 17px; text-align: center; }
+.lcri-app .bell-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; width: min(380px, calc(100vw - 24px)); max-height: min(520px, 75vh); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 14px 40px rgb(10 20 28 / .18); }
+.lcri-app .bell-h { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.lcri-app .bell-actions { display: inline-flex; gap: 6px; align-items: center; font-size: .85rem; }
+.lcri-app .bell-actions .linkbtn { display: inline-flex; gap: 4px; align-items: center; }
+.lcri-app .bell-list { list-style: none; margin: 0; padding: 0; overflow: auto; }
+.lcri-app .bell-item { display: flex; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border: none; border-bottom: 1px solid var(--line); background: none; font: inherit; color: var(--ink); cursor: pointer; }
+.lcri-app .bell-item:hover { background: var(--sunk); }
+.lcri-app .bell-item.is-unread { background: color-mix(in srgb, var(--water) 7%, var(--surface)); }
+.lcri-app .bell-item.is-unread b::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--water); margin-left: 6px; vertical-align: middle; }
+.lcri-app .bell-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: .88rem; }
+.lcri-app .bell-text b { font-weight: 600; }
+.lcri-app .bell-text span { color: var(--muted); }
+.lcri-app .bell-kind { flex: none; width: 8px; border-radius: 4px; background: var(--line); }
+.lcri-app .bell-kind--deadline { background: var(--crit); } .lcri-app .bell-kind--pace { background: var(--warn); }
+.lcri-app .bell-kind--assigned, .lcri-app .bell-kind--visit { background: var(--water); } .lcri-app .bell-kind--email, .lcri-app .bell-kind--sync { background: var(--grr); }
+.lcri-app .bell-kind--permissions { background: var(--muted); }
+.lcri-app .bell-empty { padding: 18px 12px; margin: 0; }
+.lcri-app .bell-panel--pinned { position: fixed; left: 12px; right: 12px; width: auto; max-height: 70vh; }
 /* Demo video */
 .lcri-app .modal--wide { width: min(960px, calc(100vw - 32px)); }
 .lcri-app .demo-wrap { padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 8px; }

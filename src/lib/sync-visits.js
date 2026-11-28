@@ -5,6 +5,8 @@ import { countsAfterChange } from "./lcri.js";
 import { fieldRecordPatch } from "./fieldwork.js";
 import { isRetryable } from "./offline.js";
 import { attachmentRecord } from "./attachments.js";
+import { visitNote } from "./notifications.js";
+import { materialText } from "./pipes.js";
 
 const photoFile = (blob, i, recordedAt) =>
   new File([blob], `visit-${recordedAt.slice(0, 10)}-${i + 1}.jpg`, { type: blob.type || "image/jpeg" });
@@ -57,6 +59,12 @@ export async function syncVisit(base44, store, item) {
   if (system) {
     const counts = countsAfterChange(system, fromMaterial, patch.material);
     if (Object.keys(counts).length) await base44.entities.WaterSystem.update(system.id, counts);
+  }
+  // Tell whoever assigned the visit. Best effort: never blocks the upload.
+  if (line.assigned_by && line.assigned_by !== item.user?.id && base44.entities.Notification) {
+    await base44.entities.Notification.create(visitNote({
+      teamId: line.team_id ?? null, line, system, recorderName: item.user?.full_name || item.user?.email, material: materialText({ ...line, ...patch }),
+    })).catch(() => {});
   }
   await store.remove(item.id);
 }

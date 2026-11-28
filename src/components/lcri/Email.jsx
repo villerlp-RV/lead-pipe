@@ -116,7 +116,7 @@ function Customers({ systems, profile }) {
 
   const send = async () => {
     const msgs = plan.messages.map(({ system, line }) => ({ ...noticeEmail({ system, line, profile }), fromName: profile?.business_name || undefined, label: line.address }));
-    const result = await sender.run(msgs);
+    const result = await sender.run(msgs, { kindLabel: "Annual notices" });
     if (markSent && result.sent) {
       const today = todayIso();
       for (const s of chosen) await updateSystem(s.id, { last_notice_date: today }).catch(() => {});
@@ -203,7 +203,7 @@ function Clients({ systems, profile, user, can }) {
       };
       for (const addr of to) msgs.push({ ...reportEmail({ system: s, profile, types, preparedBy }), to: addr, fromName: profile?.business_name || undefined, build, buildKey: s.id, label: s.name });
     }
-    await sender.run(msgs);
+    await sender.run(msgs, { kindLabel: "Client reports" });
   };
 
   return (
@@ -273,7 +273,7 @@ function Team({ systems, profile }) {
   const first = chosen[0] && assignmentEmail({ tech: chosen[0], profile, appUrl: APP_URL });
   const toggle = (id) => setSelected((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
-  const send = () => sender.run(chosen.map((t) => ({ ...assignmentEmail({ tech: t, profile, appUrl: APP_URL }), fromName: profile?.business_name || undefined, label: t.name })));
+  const send = () => sender.run(chosen.map((t) => ({ ...assignmentEmail({ tech: t, profile, appUrl: APP_URL }), fromName: profile?.business_name || undefined, label: t.name })), { kindLabel: "Field assignments" });
 
   if (lines === null) return <div className="spinner spinner--inline" aria-label="Loading assignments" />;
   if (!techs.length) return <p className="muted">No open field assignments. Assign lines from a system page, then send each tech their list here.</p>;
@@ -340,7 +340,7 @@ function State({ systems, profile, saveProfile, canSaveProfile, user }) {
       }
       return files;
     };
-    await sender.run(valid.map((addr) => ({ ...msg, to: addr, fromName: profile?.business_name || undefined, build, buildKey: state, label: `${state} export` })));
+    await sender.run(valid.map((addr) => ({ ...msg, to: addr, fromName: profile?.business_name || undefined, build, buildKey: state, label: `${state} export` })), { kindLabel: `${state} state export` });
   };
 
   if (!states.length) return <p className="muted">Add water systems with a state to email inventory exports.</p>;
