@@ -45,12 +45,20 @@ export function ReadinessPill({ status }) {
   return <span className={`pill ${r.cls}`}>{r.label}</span>;
 }
 
-export function Kpi({ value, label, tone }) {
-  return (
-    <div className={`kpi${tone ? ` kpi--${tone}` : ""}`}>
+// A headline number. With onClick it becomes a button (e.g. jump to the detail).
+export function Kpi({ value, label, tone, onClick, hint }) {
+  const cls = `kpi${tone ? ` kpi--${tone}` : ""}${onClick ? " kpi--btn" : ""}`;
+  const body = (
+    <>
       <div className="kpi-v">{value}</div>
       <div className="kpi-l">{label}</div>
-    </div>
+    </>
+  );
+  if (!onClick) return <div className={cls}>{body}</div>;
+  return (
+    <button type="button" className={cls} onClick={onClick} title={hint} aria-label={`${value} ${label}. ${hint || "Show details"}`}>
+      {body}
+    </button>
   );
 }
 

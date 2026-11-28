@@ -15,15 +15,25 @@ const SysLink = ({ id, name }) => <Link to="/systems/$id" params={{ id }}>{name}
 const pct = (x) => `${Math.round(x * 100)}%`;
 const when = (days) => (days === 0 ? "today" : days > 0 ? `in ${fmt(days)} days` : `${fmt(-days)} days ago`);
 
-function Section({ id, title, sub, children }) {
+function Section({ id, title, sub, children, flash, actions }) {
   return (
-    <section className="card" aria-labelledby={id}>
+    <section className={flash ? "card is-flash" : "card"} aria-labelledby={id} id={`${id}-section`} tabIndex={-1}>
       <div className="card-h">
         <b id={id}>{title}</b>
         {sub && <span className="muted">{sub}</span>}
+        {actions}
       </div>
       {children}
     </section>
+  );
+}
+
+function OnlyToggle({ on, set, label }) {
+  return (
+    <div className="seg seg--sm" role="group" aria-label="Show">
+      <button type="button" aria-pressed={on} onClick={() => set(true)}>{label}</button>
+      <button type="button" aria-pressed={!on} onClick={() => set(false)}>All systems</button>
+    </div>
   );
 }
 
@@ -32,6 +42,24 @@ export default function Compliance() {
   const list = useMemo(() => systems || [], [systems]);
   const [lines, setLines] = useState(null);
   const [show, setShow] = useState("soon");
+  const [unknownOnly, setUnknownOnly] = useState(false);
+  const [replaceOnly, setReplaceOnly] = useState(false);
+  const [flash, setFlash] = useState(null);
+
+  // Headline cards jump to their section (filtered) and highlight it briefly.
+  const focus = (id) => {
+    const el = document.getElementById(`${id}-section`);
+    if (el) {
+      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      // Land the section just below the sticky header, not underneath it.
+      const header = document.querySelector(".lcri-app header");
+      const offset = (header && getComputedStyle(header).position === "sticky" ? header.getBoundingClientRect().height : 0) + 12;
+      window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - offset), behavior: reduce ? "auto" : "smooth" });
+      el.focus({ preventScroll: true });
+    }
+    setFlash(id);
+    setTimeout(() => setFlash((f) => (f === id ? null : f)), 1600);
+  };
 
   useEffect(() => {
     let active = true;
@@ -57,7 +85,14 @@ export default function Compliance() {
   const all = lines || [];
   const now = new Date();
   const dl = deadlines(list, now);
-  const shown = show === "open" ? dl.filter((d) => d.status !== "done") : show === "soon" ? dl.filter((d) => ["overdue", "due_soon"].includes(d.status)) : dl;
+  const SHOW = {
+    overdue: (d) => d.status === "overdue",
+    due: (d) => d.status === "due_soon",
+    soon: (d) => ["overdue", "due_soon"].includes(d.status),
+    open: (d) => d.status !== "done",
+    all: () => true,
+  };
+  const shown = dl.filter(SHOW[show]);
   const summary = complianceSummary(list, all, now);
   const unknowns = list.map((s) => unknownPace(s, all.filter((l) => l.system_id === s.id), now));
   const pace = list.map((s) => replacementPace(s, now));
@@ -86,17 +121,19 @@ export default function Compliance() {
       </div>
 
       <div className="kpis">
-        <Kpi value={summary.overdue} label="overdue requirements" tone={summary.overdue ? "crit" : undefined} />
-        <Kpi value={summary.dueSoon} label={`due in the next ${DUE_SOON_DAYS} days`} tone={summary.dueSoon ? "warn" : undefined} />
-        <Kpi value={summary.unknownBehind} label="systems behind on unknown lines" tone={summary.unknownBehind ? "warn" : undefined} />
-        <Kpi value={summary.replacementBehind} label={year ? "systems behind on replacements" : "systems short on year-1 scheduling"} tone={summary.replacementBehind ? "warn" : undefined} />
-        <Kpi value={lines ? act.month : "…"} label="field visits, last 30 days" />
+        <Kpi value={summary.overdue} label="overdue requirements" tone={summary.overdue ? "crit" : undefined} hint="Show overdue deadlines" onClick={() => { setShow("overdue"); focus("c-deadlines"); }} />
+        <Kpi value={summary.dueSoon} label={`due in the next ${DUE_SOON_DAYS} days`} tone={summary.dueSoon ? "warn" : undefined} hint="Show deadlines due soon" onClick={() => { setShow("due"); focus("c-deadlines"); }} />
+        <Kpi value={summary.unknownBehind} label="systems behind on unknown lines" tone={summary.unknownBehind ? "warn" : undefined} hint="Show systems behind on unknown lines" onClick={() => { setUnknownOnly(true); focus("c-unknown"); }} />
+        <Kpi value={summary.replacementBehind} label={year ? "systems behind on replacements" : "systems short on year-1 scheduling"} tone={summary.replacementBehind ? "warn" : undefined} hint="Show systems behind on replacements" onClick={() => { setReplaceOnly(true); focus("c-replace"); }} />
+        <Kpi value={lines ? act.month : "…"} label="field visits, last 30 days" hint="Show field activity" onClick={() => focus("c-field")} />
       </div>
 
       {/* 1. Deadline calendar */}
-      <Section id="c-deadlines" title="Deadline calendar" sub="Every dated requirement across your systems">
+      <Section id="c-deadlines" title="Deadline calendar" sub="Every dated requirement across your systems" flash={flash === "c-deadlines"}>
         <div className="card-sub">
           <div className="seg" role="group" aria-label="Show deadlines">
+            <button type="button" aria-pressed={show === "overdue"} onClick={() => setShow("overdue")}>Overdue</button>
+            <button type="button" aria-pressed={show === "due"} onClick={() => setShow("due")}>Due soon</button>
             <button type="button" aria-pressed={show === "soon"} onClick={() => setShow("soon")}>Overdue &amp; due soon</button>
             <button type="button" aria-pressed={show === "open"} onClick={() => setShow("open")}>All open</button>
             <button type="button" aria-pressed={show === "all"} onClick={() => setShow("all")}>Including done</button>
@@ -115,7 +152,7 @@ export default function Compliance() {
                   <td><Status s={d.status} /></td>
                 </tr>
               ))}
-              {!shown.length && <tr><td colSpan={5} className="muted">Nothing here. {show === "soon" ? "Nothing is overdue or due soon." : ""}</td></tr>}
+              {!shown.length && <tr><td colSpan={5} className="muted">{{ overdue: "Nothing is overdue.", due: `Nothing is due in the next ${DUE_SOON_DAYS} days.`, soon: "Nothing is overdue or due soon." }[show] || "Nothing here."}</td></tr>}
             </tbody>
           </table>
         </div>
@@ -146,7 +183,7 @@ export default function Compliance() {
         </Section>
 
         {/* 4. Field activity */}
-        <Section id="c-field" title="Field activity" sub={lines ? undefined : "Loading…"}>
+        <Section id="c-field" title="Field activity" sub={lines ? undefined : "Loading…"} flash={flash === "c-field"}>
           <div className="card-sub act-kpis">
             <div><b className="num">{act.week}</b><span>visits, 7 days</span></div>
             <div><b className="num">{act.month}</b><span>visits, 30 days</span></div>
@@ -173,14 +210,20 @@ export default function Compliance() {
       </div>
 
       {/* 2. Unknown-line pace */}
-      <Section id="c-unknown" title="Unknown-line pace" sub={`Goal: ${pct(KNOWN_GOAL)} of lines with a known material by 1 Nov 2027`}>
+      <Section
+        id="c-unknown"
+        title="Unknown-line pace"
+        sub={`Goal: ${pct(KNOWN_GOAL)} of lines with a known material by 1 Nov 2027`}
+        flash={flash === "c-unknown"}
+        actions={<OnlyToggle on={unknownOnly} set={setUnknownOnly} label="Behind only" />}
+      >
         <div className="tbl-wrap">
           <table>
             <thead>
               <tr><th>System</th><th>Known</th><th className="n">Unknown</th><th className="n">Left to goal</th><th className="n">Needed / month</th><th className="n">Identified, 30 days</th><th>Status</th></tr>
             </thead>
             <tbody>
-              {unknowns.map((p) => (
+              {unknowns.filter((p) => !unknownOnly || p.status === "behind").map((p) => (
                 <tr key={p.systemId}>
                   <td><SysLink id={p.systemId} name={p.systemName} /></td>
                   <td>
@@ -194,6 +237,7 @@ export default function Compliance() {
                   <td><Status s={p.status} /></td>
                 </tr>
               ))}
+              {unknownOnly && !unknowns.some((p) => p.status === "behind") && <tr><td colSpan={7} className="muted">No systems are behind on unknown lines.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -205,7 +249,13 @@ export default function Compliance() {
       </Section>
 
       {/* 3. Replacement pace */}
-      <Section id="c-replace" title="Replacement pace" sub={year ? `Program year ${year} of 10 · cumulative average of at least 10% a year` : "Replacement starts 1 Nov 2027 · 10% of the pool in year 1"}>
+      <Section
+        id="c-replace"
+        title="Replacement pace"
+        sub={year ? `Program year ${year} of 10 · cumulative average of at least 10% a year` : "Replacement starts 1 Nov 2027 · 10% of the pool in year 1"}
+        flash={flash === "c-replace"}
+        actions={<OnlyToggle on={replaceOnly} set={setReplaceOnly} label={year ? "Behind only" : "Short of year 1 only"} />}
+      >
         <div className="tbl-wrap">
           <table>
             <thead>
@@ -215,7 +265,7 @@ export default function Compliance() {
               </tr>
             </thead>
             <tbody>
-              {pace.map((p) => (
+              {pace.filter((p) => !replaceOnly || ["behind", "not_started"].includes(p.status)).map((p) => (
                 <tr key={p.systemId}>
                   <td><SysLink id={p.systemId} name={p.systemName} /></td>
                   <td className="n">{fmt(p.pool)}</td>
@@ -226,6 +276,7 @@ export default function Compliance() {
                   <td><Status s={p.status} /></td>
                 </tr>
               ))}
+              {replaceOnly && !pace.some((p) => ["behind", "not_started"].includes(p.status)) && <tr><td colSpan={7} className="muted">No systems are behind.</td></tr>}
             </tbody>
           </table>
         </div>
