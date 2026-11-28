@@ -10,14 +10,22 @@
   --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   color-scheme: light;
 }
+/* Dark: when chosen, or on "auto" when the device is dark (see src/lib/theme.js). */
 @media (prefers-color-scheme: dark) {
-  .lcri-app {
+  :root:not([data-theme="light"]) .lcri-app {
     --bg: #0f171d; --surface: #16222b; --sunk: #1c2a34; --ink: #e4ecf1; --muted: #97a9b5; --line: #2a3a46;
     --water: #5fb0dc; --water-ink: #0b1820; --copper: #e08a5a;
     --lead: #9aa8b2; --grr: #e08a5a; --unk: #e0a83a; --ok: #5cbf86;
     --good: #5cbf86; --warn: #e0a83a; --crit: #ec7a6f;
     color-scheme: dark;
   }
+}
+:root[data-theme="dark"] .lcri-app {
+    --bg: #0f171d; --surface: #16222b; --sunk: #1c2a34; --ink: #e4ecf1; --muted: #97a9b5; --line: #2a3a46;
+    --water: #5fb0dc; --water-ink: #0b1820; --copper: #e08a5a;
+    --lead: #9aa8b2; --grr: #e08a5a; --unk: #e0a83a; --ok: #5cbf86;
+    --good: #5cbf86; --warn: #e0a83a; --crit: #ec7a6f;
+    color-scheme: dark;
 }
 .lcri-app h1, .lcri-app h2, .lcri-app h3, .lcri-app h4 { font-family: var(--f-display); font-weight: 600; line-height: 1.1; margin: 0; text-wrap: balance; }
 .lcri-app h1 { font-size: 1.9rem; } .lcri-app h2 { font-size: 1.5rem; } .lcri-app h3 { font-size: 1.25rem; }
@@ -427,3 +435,4 @@
 .lcri-app .demo-wrap { padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 8px; }
 .lcri-app .demo-video { width: 100%; aspect-ratio: 16 / 9; background: #0f2a3a; border-radius: 6px; display: block; }
 .lcri-app .demo-note { margin: 0; font-size: .85rem; max-width: none; text-align: left; }
+.lcri-app .theme-btn { width: 36px; height: 36px; color: var(--ink); }
