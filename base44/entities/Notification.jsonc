@@ -1,0 +1,123 @@
+{
+  "name": "Notification",
+  "type": "object",
+  "description": "An in-app alert for one person: lines assigned, a visit recorded, a deadline or pace warning, a permissions change or a failed email batch. Only the recipient can read it or mark it read; teammates can create alerts for each other.",
+  "properties": {
+    "team_id": {
+      "type": "string",
+      "title": "Team ID",
+      "rls": {
+        "update": false
+      }
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Recipient User ID",
+      "rls": {
+        "update": false
+      }
+    },
+    "kind": {
+      "type": "string",
+      "title": "Kind",
+      "rls": {
+        "update": false
+      },
+      "enum": [
+        "assigned",
+        "visit",
+        "deadline",
+        "pace",
+        "permissions",
+        "email",
+        "sync"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "title": "Title",
+      "rls": {
+        "update": false
+      },
+      "maxLength": 200
+    },
+    "body": {
+      "type": "string",
+      "title": "Body",
+      "rls": {
+        "update": false
+      },
+      "maxLength": 600
+    },
+    "link": {
+      "type": "string",
+      "title": "Link",
+      "rls": {
+        "update": false
+      },
+      "maxLength": 300
+    },
+    "system_id": {
+      "type": "string",
+      "title": "Water System ID",
+      "rls": {
+        "update": false
+      }
+    },
+    "line_id": {
+      "type": "string",
+      "title": "Service Line ID",
+      "rls": {
+        "update": false
+      }
+    },
+    "dedupe_key": {
+      "type": "string",
+      "title": "De-duplication Key",
+      "rls": {
+        "update": false
+      },
+      "maxLength": 200
+    },
+    "read": {
+      "type": "boolean",
+      "title": "Read",
+      "default": false
+    }
+  },
+  "required": [
+    "user_id",
+    "kind",
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "data.user_id": "{{user.id}}"
+    },
+    "create": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team_id": "{{user.data.team_id}}"
+            },
+            {
+              "data.team_id": {
+                "$ne": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "update": {
+      "data.user_id": "{{user.id}}"
+    },
+    "delete": {
+      "data.user_id": "{{user.id}}"
+    }
+  }
+}

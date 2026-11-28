@@ -238,6 +238,29 @@
         }
       }
     },
+    "assigned_by": {
+      "type": "string",
+      "title": "Assigned By (User ID)",
+      "rls": {
+        "update": {
+          "$or": [
+            {
+              "data.team_id": null
+            },
+            {
+              "user_condition": {
+                "data.team_role": "owner"
+              }
+            },
+            {
+              "user_condition": {
+                "data.perm_edit": true
+              }
+            }
+          ]
+        }
+      }
+    },
     "assigned_at": {
       "type": "string",
       "format": "date-time",

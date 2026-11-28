@@ -1,6 +1,10 @@
 import { useCallback, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { sendEmail } from "@/lib/server-fns";
+import { base44 } from "@/api/base44Client";
+import { useAuth } from "@/lib/AuthContext";
+import { useData } from "@/lib/DataContext";
+import { emailFailedNote } from "@/lib/notifications";
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -10,11 +14,13 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 // Base44's sending limit is reached or when Stop is pressed.
 export function useSender() {
   const send = useServerFn(sendEmail);
+  const { user } = useAuth();
+  const { teamId } = useData();
   const [state, setState] = useState(null); // { total, done, sent, failed, results, running, stopped, limited }
   const stopRef = useRef(false);
 
   const run = useCallback(
-    async (messages, { onSent } = {}) => {
+    async (messages, { onSent, kindLabel = "Email" } = {}) => {
       stopRef.current = false;
       let s = { total: messages.length, done: 0, sent: 0, failed: 0, results: [], running: true, stopped: false, limited: false };
       setState(s);
@@ -54,9 +60,14 @@ export function useSender() {
       }
       s = { ...s, running: false };
       setState(s);
+      if ((s.failed || s.limited) && user?.id) {
+        await base44.entities.Notification.create(
+          emailFailedNote({ teamId: teamId ?? null, user, failed: s.total - s.sent, total: s.total, limited: s.limited, kindLabel })
+        ).catch(() => {});
+      }
       return s;
     },
-    [send]
+    [send, user, teamId]
   );
 
   const stop = useCallback(() => {

@@ -14,6 +14,7 @@ import { FilterBar } from "@/components/lcri/FilterBar";
 import { EMPTY_LINE_FILTER, LINE_FILTER_OPTIONS, filterLines, isFiltered } from "@/lib/filters";
 import { ConnectorCell, LineDetails, MaterialCell, NonLeadTypeSelect } from "@/components/lcri/pipe-bits";
 import { connectorSummary } from "@/lib/pipes";
+import { assignedNote } from "@/lib/notifications";
 import { replacementPlan, systemReport } from "@/lib/report";
 import { AddLinePhotos, AssignmentCell, PhotoGallery } from "@/components/lcri/field-bits";
 import { useMembers } from "@/components/lcri/useMembers";
@@ -231,6 +232,9 @@ export default function SystemDetail({ id }) {
     try {
       const patch = unassign ? unassignPatch() : assignPatch(member, user);
       for (const lineId of selected) await base44.entities.ServiceLine.update(lineId, patch);
+      if (!unassign && member.id !== user?.id) {
+        await base44.entities.Notification.create(assignedNote({ teamId: system.team_id ?? teamId ?? null, assignee: member, assigner: user, system, count: selected.size })).catch(() => {});
+      }
       notify(unassign ? `${selected.size} lines unassigned` : `${selected.size} lines assigned to ${member.name}`);
       setSelected(new Set());
       await loadLines();

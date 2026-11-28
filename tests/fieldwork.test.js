@@ -6,7 +6,7 @@ const NOW = new Date("2026-11-26T15:30:00Z");
 
 test("assign and unassign", () => {
   const p = assignPatch({ id: "u2", name: "Jo" }, { full_name: "Dana" }, NOW);
-  assert.deepEqual(p, { assigned_to: "u2", assigned_to_name: "Jo", assigned_by_name: "Dana", assigned_at: NOW.toISOString(), assignment_status: "open", completed_at: null });
+  assert.deepEqual(p, { assigned_to: "u2", assigned_to_name: "Jo", assigned_by_name: "Dana", assigned_by: null, assigned_at: NOW.toISOString(), assignment_status: "open", completed_at: null });
   assert.equal(isOpen({ ...p }), true);
   assert.equal(isOpen({ ...p, ...unassignPatch() }), false);
 });

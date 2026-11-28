@@ -1,0 +1,25 @@
+{
+  // Every Monday at 9:00 Eastern: email each team's owner and Edit members
+  // (who haven't opted out) a summary of deadlines, pace and field work.
+  "name": "Weekly Digest",
+  "description": "Monday email digest of deadlines, pace and field activity for team owners and Edit members.",
+  "trigger": {
+    "config": {
+      "trigger_type": "scheduled",
+      "cron_expression": "0 9 * * 1",
+      "timezone": "America/New_York"
+    }
+  },
+  "definition": {
+    "document": { "dsl": "1.0.0", "name": "weekly_digest", "version": "1.0", "namespace": "base44" },
+    "do": [
+      {
+        "send_digest": {
+          "call": "invoke_server_route",
+          "with": { "path": "/api/weekly-digest", "method": "POST" },
+          "then": "end"
+        }
+      }
+    ]
+  }
+}

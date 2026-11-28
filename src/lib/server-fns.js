@@ -3,6 +3,8 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import * as teams from "@/lib/team-service";
 import { sendOne } from "@/lib/email-service";
+import { myDigest } from "@/lib/digest-service";
+import { getRequestUrl } from "@tanstack/react-start/server";
 
 // Team membership lives in User.team_id / User.team_role, which field-level
 // security makes read-only for users, so these server functions are the only
@@ -72,3 +74,16 @@ export const sendEmail = createServerFn({ method: "POST" })
     })
   )
   .handler(({ data, context }) => sendOne(context.getBase44(), admin(context), context.user, data));
+
+// "Email me this week's digest": sends the caller their own digest now.
+export const sendMyDigest = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(({ context }) => {
+    let appUrl = "https://app.linetally.com";
+    try {
+      appUrl = new URL(getRequestUrl()).origin;
+    } catch {
+      /* keep the default */
+    }
+    return myDigest(admin(context), context.getBase44(), context.user, { appUrl });
+  });

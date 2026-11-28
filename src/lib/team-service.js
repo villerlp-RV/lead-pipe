@@ -4,6 +4,7 @@
 import { checkTeamAction, memberView, newInviteCode, normalizeInviteCode, teamIdOf, teamRoleOf } from "./team.js";
 import { DEFAULT_MEMBER, needsDefaults, permFields } from "./permissions.js";
 import { photosOf } from "./fieldwork.js";
+import { permissionsNote } from "./notifications.js";
 import { isOwner } from "./team.js";
 
 export const SHARED_ENTITIES = ["WaterSystem", "ServiceLine", "NoticeBatch"];
@@ -121,6 +122,7 @@ export async function setPermissions(admin, me, { userId, read, write, edit }) {
   if (problem) throw new TeamError(problem.replace("remove members", "change permissions").replace("You can't remove yourself.", "The owner always has every permission."), 403);
   const fields = permFields({ read, write, edit });
   await admin.entities.User.update(target.id, fields);
+  await admin.entities.Notification?.create(permissionsNote({ teamId: teamIdOf(target), target, fields, by: me })).catch(() => {});
   return { userId: target.id, ...fields };
 }
 
