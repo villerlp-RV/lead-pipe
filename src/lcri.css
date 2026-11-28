@@ -399,3 +399,9 @@
 .lcri-app .state-form .grow { flex: 1 1 260px; }
 .lcri-app .state-form select, .lcri-app .state-form input { padding: 7px 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); font: inherit; width: 100%; }
 .lcri-app .error-text { color: var(--crit); }
+
+/* Demo video */
+.lcri-app .modal--wide { width: min(960px, calc(100vw - 32px)); }
+.lcri-app .demo-wrap { padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 8px; }
+.lcri-app .demo-video { width: 100%; aspect-ratio: 16 / 9; background: #0f2a3a; border-radius: 6px; display: block; }
+.lcri-app .demo-note { margin: 0; font-size: .85rem; max-width: none; text-align: left; }
