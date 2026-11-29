@@ -281,7 +281,7 @@
 .lcri-app .focus-ring { position: absolute; width: 72px; height: 72px; margin: -36px 0 0 -36px; border: 2px solid #ffd54a; border-radius: 8px; pointer-events: none; animation: focus-pop .35s ease-out; }
 @keyframes focus-pop { from { transform: scale(1.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .lcri-app .focus-ring { animation: none; } }
-.lcri-app .camera-hint { position: absolute; left: 0; right: 0; bottom: 12px; margin: 0; text-align: center; color: rgb(255 255 255 / .8); font-size: .85rem; pointer-events: none; }
+.lcri-app .camera-hint { position: absolute; left: 0; right: 0; top: 12px; margin: 0; text-align: center; color: rgb(255 255 255 / .8); font-size: .85rem; pointer-events: none; }
 
 /* Company details and report letterhead */
 .lcri-app fieldset.plain { border: none; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
@@ -344,9 +344,6 @@
 @media (max-width: 520px) { .lcri-app .own-pick, .lcri-app .two { grid-template-columns: 1fr; } }
 
 /* Timestamp details under the camera viewfinder (printed below each photo) */
-.lcri-app .camera-stamp { display: flex; flex-direction: column; gap: 1px; padding: 8px max(16px, env(safe-area-inset-left, 0px)); background: #14191d; color: #fff; font-size: .82rem; line-height: 1.3; border-top: 1px solid rgb(255 255 255 / .12); }
-.lcri-app .camera-stamp b { font-size: .9rem; }
-.lcri-app .camera-stamp span { color: rgb(255 255 255 / .8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Attachments */
 .lcri-app .files { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
@@ -448,3 +445,8 @@
 .lcri-app .seg--sm button { padding: 4px 9px; font-size: .8rem; }
 .lcri-app .compliance .card-h { flex-wrap: wrap; gap: 6px 12px; }
 .lcri-app .theme-btn { width: 36px; height: 36px; color: var(--ink); }
+
+/* Photo details over the live picture (bottom-left of the image, not the black bars) */
+.lcri-app .camera-stamp { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px); display: flex; flex-direction: column; gap: 1px; padding: 7px 10px; border-radius: 8px; background: rgb(10 16 20 / .58); color: #fff; font-size: .78rem; line-height: 1.3; pointer-events: none; text-shadow: 0 1px 2px rgb(0 0 0 / .6); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.lcri-app .camera-stamp b { font-size: .86rem; }
+.lcri-app .camera-stamp span { color: rgb(255 255 255 / .88); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera as CameraIcon, ImagePlus, X } from "lucide-react";
 import { notify } from "@/components/lcri/notify";
-import { continuousFocus, tapFocus, tapToPicturePoint } from "@/lib/camera-focus";
+import { continuousFocus, pictureRect, tapFocus, tapToPicturePoint } from "@/lib/camera-focus";
 import { exifInfo, formatCoords, stampLayout, stampLines } from "@/lib/photo-stamp";
 
 const MAX_EDGE = 1600; // px; keeps photos readable and uploads small on a weak signal
@@ -86,9 +86,10 @@ async function fileToJpeg(file, stamp, liveGps = null) {
   }
 }
 
-// What will be printed under the photo, shown under the viewfinder (not over
-// it) so the tech knows it's recorded without anything covering the shot.
-function StampPreview({ stamp, location }) {
+// What will be printed under the photo, shown over the bottom-left of the live
+// picture so the tech sees it while framing. The saved photo still carries it in
+// a band below the picture, so nothing in the shot is covered.
+function StampPreview({ stamp, location, style }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 15000);
@@ -97,7 +98,7 @@ function StampPreview({ stamp, location }) {
   const [when, ...rest] = stampLines({ ...stamp, takenAt: now, source: "camera", gps: location.gps });
   if (!location.gps) rest.splice(rest.length - 1, 0, location.status === "off" ? "GPS off · allow location to add coordinates" : "Finding GPS location…");
   return (
-    <div className="camera-stamp" aria-label="Printed below each photo">
+    <div className="camera-stamp" style={style} aria-label="Printed below each photo">
       <b>{when}</b>
       {rest.map((l) => <span key={l}>{l}</span>)}
     </div>
@@ -117,6 +118,30 @@ function CameraSheet({ onShot, onClose, onFallback, stamp }) {
   const [ring, setRing] = useState(null); // { left, top, key } where the tech tapped
   const refocusTimer = useRef(null);
   const [taken, setTaken] = useState(0);
+  // Where the live picture sits in the stage (letterboxed), so the details sit on the image.
+  const stage = useRef(null);
+  const [rect, setRect] = useState(null);
+  useEffect(() => {
+    const measure = () => {
+      const s = stage.current;
+      const v = video.current;
+      if (!s || !v) return;
+      setRect(pictureRect({ width: s.clientWidth, height: s.clientHeight }, v.videoWidth, v.videoHeight));
+    };
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    if (ro && stage.current) ro.observe(stage.current);
+    const v = video.current;
+    v?.addEventListener("loadedmetadata", measure);
+    v?.addEventListener("resize", measure);
+    window.addEventListener("resize", measure);
+    measure();
+    return () => {
+      ro?.disconnect();
+      v?.removeEventListener("loadedmetadata", measure);
+      v?.removeEventListener("resize", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [ready]);
   // Keep the latest callback without restarting the camera on every render.
   const fallbackRef = useRef(onFallback);
   fallbackRef.current = onFallback;
@@ -181,13 +206,19 @@ function CameraSheet({ onShot, onClose, onFallback, stamp }) {
 
   return (
     <div className="camera" role="dialog" aria-modal="true" aria-label="Camera">
-      <div className="camera-stage" onPointerUp={focusAt}>
+      <div className="camera-stage" ref={stage} onPointerUp={focusAt}>
         <video ref={video} playsInline muted className="camera-view" />
         {ring && <span key={ring.key} className="focus-ring" style={{ left: ring.left, top: ring.top }} aria-hidden="true" />}
-        {ready && <p className="camera-hint">Tap to focus</p>}
+        {ready && <p className="camera-hint" style={rect ? { top: rect.top + 10 } : undefined}>Tap to focus</p>}
+        {stamp && ready && (
+          <StampPreview
+            stamp={stamp}
+            location={location}
+            style={rect ? { left: rect.left + 10, bottom: Math.max(10, stage.current.clientHeight - (rect.top + rect.height) + 10), maxWidth: Math.max(160, rect.width - 20) } : undefined}
+          />
+        )}
       </div>
       {!ready && <p className="camera-wait">Opening camera…</p>}
-      {stamp && <StampPreview stamp={stamp} location={location} />}
       <div className="camera-bar">
         <button type="button" className="camera-btn" onClick={onClose} aria-label="Close camera"><X size={26} /></button>
         <button type="button" className="shutter" onClick={shoot} disabled={!ready} aria-label="Take photo" />

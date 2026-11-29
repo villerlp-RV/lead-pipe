@@ -20,15 +20,21 @@ export function tapFocus(caps, x, y) {
   return null;
 }
 
+// Where the picture sits in its box with object-fit: contain (letterboxing).
+export function pictureRect(box, videoW, videoH) {
+  if (!videoW || !videoH || !box.width || !box.height) return null;
+  const scale = Math.min(box.width / videoW, box.height / videoH);
+  const width = videoW * scale;
+  const height = videoH * scale;
+  return { left: (box.width - width) / 2, top: (box.height - height) / 2, width, height };
+}
+
 // Where a tap lands in the picture, allowing for object-fit: contain letterboxing.
 // Returns null when the tap falls outside the picture.
 export function tapToPicturePoint(tapX, tapY, box, videoW, videoH) {
-  if (!videoW || !videoH || !box.width || !box.height) return null;
-  const scale = Math.min(box.width / videoW, box.height / videoH);
-  const w = videoW * scale;
-  const h = videoH * scale;
-  const left = (box.width - w) / 2;
-  const top = (box.height - h) / 2;
+  const r = pictureRect(box, videoW, videoH);
+  if (!r) return null;
+  const { left, top, width: w, height: h } = r;
   const x = (tapX - left) / w;
   const y = (tapY - top) / h;
   if (x < 0 || x > 1 || y < 0 || y > 1) return null;

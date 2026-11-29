@@ -27,3 +27,12 @@ test("taps map onto a letterboxed picture", () => {
   assert.ok(Math.abs(corner.x) < 1e-9 && Math.abs(corner.y) < 1e-9);
   assert.equal(tapToPicturePoint(10, 10, box, 0, 0), null);
 });
+
+import { pictureRect } from "../src/lib/camera-focus.js";
+
+test("where the live picture sits in a letterboxed stage", () => {
+  assert.deepEqual(pictureRect({ width: 400, height: 800 }, 1920, 1080), { left: 0, top: 287.5, width: 400, height: 225 });
+  const r = pictureRect({ width: 1000, height: 500 }, 1080, 1920);
+  assert.deepEqual(Object.fromEntries(Object.entries(r).map(([k, v]) => [k, Math.round(v * 1000) / 1000 + 0])), { left: 359.375, top: 0, width: 281.25, height: 500 });
+  assert.equal(pictureRect({ width: 0, height: 10 }, 10, 10), null);
+});
