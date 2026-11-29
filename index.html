@@ -92,7 +92,8 @@ p { margin: 0; }
 .billing button { border: none; background: none; font: inherit; font-weight: 600; color: var(--muted); padding: 8px 18px; border-radius: 999px; cursor: pointer; min-height: 40px; }
 .billing button[aria-pressed="true"] { background: var(--water); color: var(--water-ink); }
 .billing .save { font-family: var(--f-mono); font-size: .72rem; margin-left: 6px; color: inherit; opacity: .85; }
-.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+@media (max-width: 1100px) and (min-width: 901px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .plan { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 26px 24px; display: flex; flex-direction: column; gap: 14px; position: relative; min-width: 0; }
 .plan--pick { border: 2px solid var(--water); box-shadow: 0 18px 40px -24px rgb(15 42 58 / .45); }
 .plan .badge { position: absolute; top: -12px; left: 24px; background: var(--water); color: var(--water-ink); font-family: var(--f-mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; }
@@ -374,6 +375,14 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
           <p class="price-note" data-monthly-note="Billed monthly" data-annual-note="$3,990 billed yearly">Billed monthly</p>
           <p class="fit">A typical contract operator or engineering firm.</p>
           <a class="btn btn--primary" data-app-link href="#start">Start free trial</a>
+        </div>
+        <div class="plan">
+          <h3>Regional</h3>
+          <span class="systems">Up to 50 water systems</span>
+          <div class="price"><b data-monthly="699" data-annual="583">$699</b><span>/ month</span></div>
+          <p class="price-note" data-monthly-note="Billed monthly" data-annual-note="$6,990 billed yearly">Billed monthly</p>
+          <p class="fit">Growing operators and multi-county portfolios.</p>
+          <a class="btn" data-app-link href="#start">Start free trial</a>
         </div>
         <div class="plan">
           <h3>Portfolio</h3>
