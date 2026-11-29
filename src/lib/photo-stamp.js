@@ -2,10 +2,10 @@
 // Pure helpers (text, layout, EXIF date) so they can be tested in Node; the
 // canvas drawing lives in components/lcri/Camera.jsx.
 
-// "Nov 27, 2026, 2:14 PM CST"
+// "Nov 27, 2026, 2:14:05 PM CST"
 export function formatStampTime(date, timeZone) {
   return new Intl.DateTimeFormat("en-US", {
-    month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
+    month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit", timeZoneName: "short",
     ...(timeZone ? { timeZone } : {}),
   }).format(date);
 }
