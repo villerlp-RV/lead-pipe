@@ -92,7 +92,8 @@ p { margin: 0; }
 .billing button { border: none; background: none; font: inherit; font-weight: 600; color: var(--muted); padding: 8px 18px; border-radius: 999px; cursor: pointer; min-height: 40px; }
 .billing button[aria-pressed="true"] { background: var(--water); color: var(--water-ink); }
 .billing .save { font-family: var(--f-mono); font-size: .72rem; margin-left: 6px; color: inherit; opacity: .85; }
-.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+@media (max-width: 1100px) and (min-width: 901px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .plan { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 26px 24px; display: flex; flex-direction: column; gap: 14px; position: relative; min-width: 0; }
 .plan--pick { border: 2px solid var(--water); box-shadow: 0 18px 40px -24px rgb(15 42 58 / .45); }
 .plan .badge { position: absolute; top: -12px; left: 24px; background: var(--water); color: var(--water-ink); font-family: var(--f-mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; }
@@ -351,37 +352,45 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
       <div class="sec-head">
         <div class="eyebrow">Pricing</div>
         <h2 id="pricing-h">Priced by the systems you run. Bring your whole team.</h2>
-        <p>Every plan includes every feature and unlimited users, so office staff and field techs never count against you.</p>
+        <p>Start with a <b>30-day free trial</b>, no card required. Every plan includes every feature and unlimited users, so office staff and field techs never count against you.</p>
       </div>
       <div class="billing" role="group" aria-label="Billing period">
         <button type="button" data-period="monthly" aria-pressed="true">Monthly</button>
-        <button type="button" data-period="annual" aria-pressed="false">Annual <span class="save">2 months free</span></button>
+        <button type="button" data-period="annual" aria-pressed="false">Annual <span class="save">save 16%</span></button>
       </div>
       <div class="plans">
         <div class="plan">
           <h3>Starter</h3>
           <span class="systems">Up to 5 water systems</span>
-          <div class="price"><b data-monthly="149" data-annual="124">$149</b><span>/ month</span></div>
-          <p class="price-note" data-monthly-note="Billed monthly" data-annual-note="$1,490 billed yearly">Billed monthly</p>
+          <div class="price"><b data-monthly="149" data-annual="1,499">$149</b><span data-monthly="/ month" data-annual="/ year">/ month</span></div>
+          <p class="price-note" data-monthly-note="Billed monthly" data-annual-note="Save $289 vs monthly">Billed monthly</p>
           <p class="fit">A single district, or an operator starting out.</p>
-          <a class="btn" data-app-link href="#start">Get started</a>
+          <a class="btn" data-app-link href="#start">Start free trial</a>
         </div>
         <div class="plan plan--pick">
           <span class="badge">Most popular</span>
           <h3>Operator</h3>
           <span class="systems">Up to 20 water systems</span>
-          <div class="price"><b data-monthly="399" data-annual="333">$399</b><span>/ month</span></div>
-          <p class="price-note" data-monthly-note="Billed monthly" data-annual-note="$3,990 billed yearly">Billed monthly</p>
+          <div class="price"><b data-monthly="399" data-annual="3,999">$399</b><span data-monthly="/ month" data-annual="/ year">/ month</span></div>
+          <p class="price-note" data-monthly-note="Billed monthly" data-annual-note="Save $789 vs monthly">Billed monthly</p>
           <p class="fit">A typical contract operator or engineering firm.</p>
-          <a class="btn btn--primary" data-app-link href="#start">Get started</a>
+          <a class="btn btn--primary" data-app-link href="#start">Start free trial</a>
+        </div>
+        <div class="plan">
+          <h3>Regional</h3>
+          <span class="systems">Up to 50 water systems</span>
+          <div class="price"><b data-monthly="699" data-annual="6,999">$699</b><span data-monthly="/ month" data-annual="/ year">/ month</span></div>
+          <p class="price-note" data-monthly-note="Billed monthly" data-annual-note="Save $1,389 vs monthly">Billed monthly</p>
+          <p class="fit">Growing operators and multi-county portfolios.</p>
+          <a class="btn" data-app-link href="#start">Start free trial</a>
         </div>
         <div class="plan">
           <h3>Portfolio</h3>
-          <span class="systems">Up to 50 water systems</span>
-          <div class="price"><b data-monthly="799" data-annual="666">$799</b><span>/ month</span></div>
-          <p class="price-note" data-monthly-note="Billed monthly" data-annual-note="$7,990 billed yearly">Billed monthly</p>
+          <span class="systems">Up to 149 water systems</span>
+          <div class="price"><b data-monthly="999" data-annual="9,999">$999</b><span data-monthly="/ month" data-annual="/ year">/ month</span></div>
+          <p class="price-note" data-monthly-note="Billed monthly" data-annual-note="Save $1,989 vs monthly">Billed monthly</p>
           <p class="fit">Rural water associations and large client portfolios.</p>
-          <a class="btn" data-app-link href="#start">Get started</a>
+          <a class="btn" data-app-link href="#start">Start free trial</a>
         </div>
       </div>
       <div class="included">
@@ -406,7 +415,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
         </ul>
       </div>
       <div class="pricing-foot">
-        <span><b>More than 50 systems?</b> Sign up and we'll set up a plan sized to your portfolio.</span>
+        <span><b>More than 149 systems?</b> Sign up and we'll set up a plan sized to your portfolio.</span>
         <span>Prices in US dollars. A system counts once it's added to LineTally.</span>
       </div>
     </div>
@@ -430,6 +439,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
         <details><summary>Is there a compliance dashboard?</summary><p>Yes. The Compliance tab lists every dated requirement across your systems: baseline inventory, replacement plan, annual notices and year-one replacements. It shows the unknown-line and replacement pace for each system, which requirements each system still has open, and recent field activity, and you can download it all as a PDF.</p></details>
         <details><summary>Can LineTally email notices and reports?</summary><p>Yes. From the Email tab you can email annual notices to customers with an email on file, reports and replacement plans to each system's client contacts, open assignments to your techs, and inventory exports to the state. You see a preview before anything is sent, and every email is logged. Emailing people outside your team uses your own verified sending domain. Check with your state that emailed notices meet its requirements.</p></details>
         <details><summary>Will LineTally remind us about deadlines?</summary><p>Yes. The bell in the app alerts owners and editors to anything overdue or due within 14 days, and to systems falling behind pace. Techs are alerted when work is assigned to them, and the office when a visit is recorded. Every Monday, owners and editors get an email digest of what's due and last week's field work. Each person chooses which alerts they get and can turn off the digest.</p></details>
+        <details><summary>Is there a free trial?</summary><p>Yes: 30 days with every feature and up to 50 water systems, no card required. Choose a plan any time; if you subscribe during the trial, the first charge waits until it would have ended. If you don't, your data stays: LineTally becomes read-only, and you can still view everything and download reports.</p></details>
         <details><summary>Is LineTally compliance advice?</summary><p>No. Readiness checks and targets are planning aids. Confirm requirements with your state primacy agency.</p></details>
         <details><summary>Do we need to install anything?</summary><p>No. LineTally runs in the browser on desktop and phone. Field techs can add it to their home screen.</p></details>
         <details><summary>How do I get help?</summary><p>Email <a href="mailto:support@linetally.com">support@linetally.com</a> or see the <a href="/support/">Support page</a> for getting started and common questions.</p></details>
@@ -445,10 +455,10 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
       <div class="sec-head">
         <div class="eyebrow">Get started</div>
         <h2 id="start-h">Know where every system stands before 1 Nov 2027.</h2>
-        <p>Sign up, load the example data to look around, then add your own systems.</p>
+        <p>Try every feature free for 30 days, no card required. Sign up, load the example data to look around, then add your own systems.</p>
       </div>
       <div class="cta-row">
-        <a class="btn btn--primary" data-app-link href="#start">Open LineTally</a>
+        <a class="btn btn--primary" data-app-link href="#start">Start your free trial</a>
       </div>
     </div>
   </section>
@@ -481,6 +491,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
       const period = btn.dataset.period;
       document.querySelectorAll("[data-period]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
       document.querySelectorAll(".price b").forEach((b) => { b.textContent = "$" + b.dataset[period]; });
+      document.querySelectorAll(".price span[data-annual]").forEach((s) => { s.textContent = s.dataset[period]; });
       document.querySelectorAll(".price-note").forEach((n) => { n.textContent = n.dataset[period + "Note"]; });
     });
   });
