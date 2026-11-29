@@ -317,6 +317,22 @@
       "title": "Photos (private file URIs)",
       "description": "From UploadPrivateFile; view with CreateFileSignedUrl. Newest last."
     },
+    "photo_notes": {
+      "type": "array",
+      "title": "Photo Captions and Tags",
+      "description": "Editable details for each photo (the printed stamp is never edited).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "uri": { "type": "string" },
+          "caption": { "type": "string", "maxLength": 300 },
+          "tag": { "type": "string" },
+          "edited_by": { "type": "string" },
+          "edited_at": { "type": "string" }
+        },
+        "required": ["uri"]
+      }
+    },
     "attachments": {
       "type": "array",
       "title": "Attachments",

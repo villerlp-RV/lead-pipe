@@ -431,7 +431,7 @@ export default function SystemDetail({ id }) {
                   <td><ConnectorCell line={l} /></td>
                   <td>{l.identification_method || "—"}{l.verified_by ? <small className="muted block">{l.verified_by}</small> : null}</td>
                   <td><AssignmentCell line={l} /></td>
-                  <td><span className="photo-cell"><PhotoGallery uris={photosOf(l)} title={`Photos · ${l.address}`} lineId={l.id} canRemove={can.admin} onChanged={loadLines} />{can.edit && <AddLinePhotos line={l} onSaved={loadLines} />}<LineAttachments line={l} canAdd={can.edit} canRemove={can.edit} onChanged={loadLines} /></span></td>
+                  <td><span className="photo-cell"><PhotoGallery line={l} title={`Photos · ${l.address}`} canRemove={can.admin} onChanged={loadLines} canEdit={can.edit || (can.write && l.assigned_to === user?.id)} />{can.edit && <AddLinePhotos line={l} onSaved={loadLines} />}<LineAttachments line={l} canAdd={can.edit} canRemove={can.edit} onChanged={loadLines} /></span></td>
                   <td>{l.material === "unknown" && can.edit ? <VerifyControls line={l} onSave={verifyLine} /> : <span className="muted">—</span>}</td>
                 </tr>
               ))}
