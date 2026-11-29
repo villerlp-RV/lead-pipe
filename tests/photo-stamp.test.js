@@ -2,14 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { exifDate, exifInfo, formatCoords, formatStampTime, parseExifTime, stampLayout, stampLines } from "../src/lib/photo-stamp.js";
 
-const AT = new Date("2026-11-27T20:14:00Z");
+const AT = new Date("2026-11-27T20:14:05Z");
 
 test("stamp text: time with zone, place, and who", () => {
-  assert.equal(formatStampTime(AT, "America/Chicago"), "Nov 27, 2026, 2:14 PM CST");
+  assert.equal(formatStampTime(AT, "America/Chicago"), "Nov 27, 2026, 2:14:05 PM CST");
   assert.deepEqual(stampLines({ takenAt: AT, address: "588 River Rd", systemName: "Cedar Hollow", by: "Jo Okafor", timeZone: "America/Chicago" }), [
-    "Nov 27, 2026, 2:14 PM CST", "588 River Rd · Cedar Hollow", "LineTally · Jo Okafor",
+    "Nov 27, 2026, 2:14:05 PM CST", "588 River Rd · Cedar Hollow", "LineTally · Jo Okafor",
   ]);
-  assert.deepEqual(stampLines({ takenAt: AT, source: "file", timeZone: "UTC" }), ["Nov 27, 2026, 8:14 PM UTC (file date)", "LineTally"]);
+  assert.deepEqual(stampLines({ takenAt: AT, source: "file", timeZone: "UTC" }), ["Nov 27, 2026, 8:14:05 PM UTC (file date)", "LineTally"]);
   assert.ok(stampLines({ takenAt: AT, address: "x".repeat(200), timeZone: "UTC" })[1].length <= 90);
 });
 
@@ -46,7 +46,7 @@ test("coordinates are printed with hemisphere and accuracy", () => {
   assert.equal(formatCoords({ lat: -33.8688, lng: 151.2093 }), "33.86880° S, 151.20930° E");
   assert.equal(formatCoords(null), "");
   const lines = stampLines({ takenAt: AT, address: "1 A St", by: "Jo", timeZone: "UTC", gps: { lat: 29.760427, lng: -95.369803, accuracy: 0.4 } });
-  assert.deepEqual(lines, ["Nov 27, 2026, 8:14 PM UTC", "1 A St", "29.76043° N, 95.36980° W ±1 m", "LineTally · Jo"]);
+  assert.deepEqual(lines, ["Nov 27, 2026, 8:14:05 PM UTC", "1 A St", "29.76043° N, 95.36980° W ±1 m", "LineTally · Jo"]);
 });
 
 // JPEG whose IFD0 points at a GPS IFD: 29° 45' 37.5372" N, 95° 22' 11.2908" W.

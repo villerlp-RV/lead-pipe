@@ -92,7 +92,7 @@ async function fileToJpeg(file, stamp, liveGps = null) {
 function StampPreview({ stamp, location, style }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 15000);
+    const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
   const [when, ...rest] = stampLines({ ...stamp, takenAt: now, source: "camera", gps: location.gps });
