@@ -1,16 +1,18 @@
 // Plans, the free trial and what they allow. Pure functions, unit-tested.
-// Prices match linetally.com/#pricing (annual = 10 months, "2 months free").
+// Prices match linetally.com/#pricing. Every price ends in 9; annual saves about 16%.
 export const TRIAL_DAYS = 30;
 const DAY = 864e5;
 
 export const PLANS = [
-  { key: "starter", label: "Starter", limit: 5, month: 14900, year: 149000, fit: "A single district, or an operator starting out." },
-  { key: "operator", label: "Operator", limit: 20, month: 39900, year: 399000, fit: "A typical contract operator or engineering firm." },
-  { key: "regional", label: "Regional", limit: 50, month: 69900, year: 699000, fit: "Growing operators and multi-county portfolios." },
-  { key: "portfolio", label: "Portfolio", limit: 149, month: 99900, year: 999000, fit: "Rural water associations and large client portfolios." },
+  { key: "starter", label: "Starter", limit: 5, month: 14900, year: 149900, fit: "A single district, or an operator starting out." },
+  { key: "operator", label: "Operator", limit: 20, month: 39900, year: 399900, fit: "A typical contract operator or engineering firm." },
+  { key: "regional", label: "Regional", limit: 50, month: 69900, year: 699900, fit: "Growing operators and multi-county portfolios." },
+  { key: "portfolio", label: "Portfolio", limit: 149, month: 99900, year: 999900, fit: "Rural water associations and large client portfolios." },
 ];
 export const TRIAL_LIMIT = 50;
 export const planOf = (key) => PLANS.find((p) => p.key === key) || null;
+// What annual billing saves against twelve monthly payments.
+export const annualSaving = (plan) => plan.month * 12 - plan.year;
 export const dollars = (cents) => `$${(cents / 100).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
 
 // Example data never counts toward the plan.

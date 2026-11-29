@@ -1,17 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PLANS, billableSystems, billingState, canAddSystem, checkoutParams, dollars, newTrialRecord, remainingTrialDays, statusFromPurchase } from "../src/lib/billing.js";
+import { PLANS, annualSaving, billableSystems, billingState, canAddSystem, checkoutParams, dollars, newTrialRecord, remainingTrialDays, statusFromPurchase } from "../src/lib/billing.js";
 
 const NOW = new Date("2026-11-29T12:00:00Z");
 const scope = { key: "team:t", teamId: "t", ownerId: "o" };
 
 test("plans match the website", () => {
   assert.deepEqual(PLANS.map((p) => [p.key, p.limit, dollars(p.month), dollars(p.year)]), [
-    ["starter", 5, "$149", "$1,490"],
-    ["operator", 20, "$399", "$3,990"],
-    ["regional", 50, "$699", "$6,990"],
-    ["portfolio", 149, "$999", "$9,990"],
+    ["starter", 5, "$149", "$1,499"],
+    ["operator", 20, "$399", "$3,999"],
+    ["regional", 50, "$699", "$6,999"],
+    ["portfolio", 149, "$999", "$9,999"],
   ]);
+  assert.deepEqual(PLANS.map((p) => dollars(annualSaving(p))), ["$289", "$789", "$1,389", "$1,989"]);
+  for (const p of PLANS) for (const c of [p.month, p.year, annualSaving(p)]) assert.equal(String(c / 100).at(-1), "9", "every price ends in 9");
 });
 
 test("free trial, then read-only", () => {
@@ -39,7 +41,7 @@ test("checkout carries the rest of the trial", () => {
   assert.equal(remainingTrialDays(rec, NOW), 20);
   const p = checkoutParams({ plan: "operator", period: "year", record: rec, buyer: { id: "o", email: "dana@x.com" }, scope, now: NOW });
   assert.deepEqual(p.items[0].recurring.free_trial, { frequency: "day", interval: 20 });
-  assert.equal(p.items[0].amount, 399000);
+  assert.equal(p.items[0].amount, 399900);
   assert.equal(p.items[0].name, "LineTally Operator (annual)");
   assert.deepEqual(p.metadata, { scope_key: "team:t", team_id: "t", user_id: "o", plan: "operator", period: "year" });
   assert.equal(p.success_path, "/billing");
