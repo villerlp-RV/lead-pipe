@@ -98,7 +98,7 @@ export const getBilling = createServerFn({ method: "GET" })
 
 export const startCheckout = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .validator(z.object({ plan: z.enum(["starter", "operator", "portfolio"]), period: z.enum(["month", "year"]) }))
+  .validator(z.object({ plan: z.enum(["starter", "operator", "regional", "portfolio"]), period: z.enum(["month", "year"]) }))
   .handler(({ data, context }) => billing.startCheckout(payments(context), context.user, data));
 
 export const confirmCheckout = createServerFn({ method: "POST" })

@@ -6,6 +6,7 @@ const DAY = 864e5;
 export const PLANS = [
   { key: "starter", label: "Starter", limit: 5, month: 14900, year: 149000, fit: "A single district, or an operator starting out." },
   { key: "operator", label: "Operator", limit: 20, month: 39900, year: 399000, fit: "A typical contract operator or engineering firm." },
+  { key: "regional", label: "Regional", limit: 50, month: 69900, year: 699000, fit: "Growing operators and multi-county portfolios." },
   { key: "portfolio", label: "Portfolio", limit: 149, month: 99900, year: 999000, fit: "Rural water associations and large client portfolios." },
 ];
 export const TRIAL_LIMIT = 50;
