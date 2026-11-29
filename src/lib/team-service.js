@@ -4,6 +4,7 @@
 import { checkTeamAction, memberView, newInviteCode, normalizeInviteCode, teamIdOf, teamRoleOf } from "./team.js";
 import { DEFAULT_MEMBER, needsDefaults, permFields } from "./permissions.js";
 import { photosOf } from "./fieldwork.js";
+import { dropNotePatch } from "./photo-notes.js";
 import { permissionsNote } from "./notifications.js";
 import { isOwner } from "./team.js";
 
@@ -137,6 +138,6 @@ export async function removePhoto(admin, me, { lineId, uri }) {
   const photos = photosOf(line);
   if (!photos.includes(uri)) throw new TeamError("That photo is already gone.", 404);
   const photo_uris = photos.filter((u) => u !== uri);
-  await admin.entities.ServiceLine.update(line.id, { photo_uris, photo_uri: null });
+  await admin.entities.ServiceLine.update(line.id, { photo_uris, photo_uri: null, ...dropNotePatch(line, uri) });
   return { lineId: line.id, photo_uris };
 }

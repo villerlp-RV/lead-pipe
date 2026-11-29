@@ -469,3 +469,11 @@
 .lcri-app .bill-price b { font-family: var(--f-display); font-size: 2rem; }
 .lcri-app .bill-price span { color: var(--muted); margin-left: 4px; }
 @media (max-width: 760px) { .lcri-app .bill-plans { grid-template-columns: 1fr; } }
+
+/* Photo captions and tags */
+.lcri-app .photo-note { display: flex; flex-direction: column; gap: 3px; font-size: .86rem; }
+.lcri-app .photo-note p { margin: 0; overflow-wrap: anywhere; }
+.lcri-app .photo-tag { margin-left: 0; align-self: flex-start; color: var(--water); }
+.lcri-app .photo-note-edit { display: inline-flex; gap: 4px; align-items: center; font-size: .8rem; align-self: flex-start; }
+.lcri-app .photo-note-form { display: flex; flex-direction: column; gap: 6px; }
+.lcri-app .photo-note-form select, .lcri-app .photo-note-form textarea { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); font: inherit; font-size: .88rem; color: var(--ink); }

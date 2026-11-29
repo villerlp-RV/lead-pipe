@@ -291,7 +291,7 @@ function MyWork() {
                 <span>{l.address}</span>
                 <span><MaterialCell line={l} /></span>
                 <span className="muted">{timeAgo(l.completed_at)}</span>
-                <PhotoGallery uris={photosOf(l)} />
+                <PhotoGallery line={l} title={`Photos · ${l.address}`} canEdit={can.write || can.edit} onChanged={load} />
                 <LineAttachments line={l} />
               </li>
             ))}
@@ -303,7 +303,7 @@ function MyWork() {
 }
 
 function Everyone() {
-  const { systems, lineVersion } = useData();
+  const { systems, lineVersion, can } = useData();
   const [lines, setLines] = useState(null);
 
   const load = useCallback(async () => {
@@ -359,7 +359,7 @@ function Everyone() {
                   <td>{l.address}</td>
                   <td>{sysName(l.system_id)}</td>
                   <td><MaterialCell line={l} /><small className="muted block">{[l.identification_method, l.connector === "lead" ? "lead connector" : ""].filter(Boolean).join(" · ")}</small></td>
-                  <td><AssignmentCell line={l} /> <PhotoGallery uris={photosOf(l)} title={`Photos · ${l.address}`} /> <LineAttachments line={l} /></td>
+                  <td><AssignmentCell line={l} /> <PhotoGallery line={l} title={`Photos · ${l.address}`} canEdit={can.edit} onChanged={load} /> <LineAttachments line={l} /></td>
                   <td className="n">{timeAgo(l.completed_at)}</td>
                 </tr>
               ))}

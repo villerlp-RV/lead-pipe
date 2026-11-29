@@ -4,6 +4,7 @@ import { READINESS, checklist, counts, fmt, formatDate, noticeCurrent, portfolio
 import { connectorOf, connectorSummary, materialText } from "./pipes.js";
 import { materialOf } from "./lcri.js";
 import { photosOf } from "./fieldwork.js";
+import { captionLines } from "./photo-notes.js";
 import { attachmentsOf } from "./attachments.js";
 
 export function addressLines(profile) {
@@ -86,7 +87,9 @@ export function systemReport(system, lines, profile, { now = new Date(), prepare
       ]),
       note: `${fmt(lines.length)} service lines on file of ${fmt(t)} in the inventory. ${fmt(visited)} recorded in the field. Connectors on file: ${connectorSummary(lines)}. Split-ownership lines take the category of their worst portion.`,
     },
-    notes: sortedLines.filter((l) => l.field_notes).map((l) => [l.address, l.field_notes]),
+    notes: sortedLines
+      .map((l) => [l.address, [l.field_notes, ...captionLines(l, photosOf(l))].filter(Boolean).join("\n")])
+      .filter(([, n]) => n),
     disclaimer: "Readiness and targets are planning aids based on the inventory recorded in LineTally, not compliance advice. Confirm requirements with your state primacy agency.",
   };
 }

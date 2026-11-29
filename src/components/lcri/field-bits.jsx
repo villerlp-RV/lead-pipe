@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Camera, ImagePlus, Trash2 } from "lucide-react";
+import { Camera, ImagePlus, Pencil, Trash2 } from "lucide-react";
 import { removeLinePhoto } from "@/lib/server-fns";
 import { base44 } from "@/api/base44Client";
 import { notify } from "@/components/lcri/notify";
@@ -9,9 +9,77 @@ import { PhotoPicker } from "@/components/lcri/Camera";
 import { useAuth } from "@/lib/AuthContext";
 import { useData } from "@/lib/DataContext";
 import { MAX_PHOTOS_PER_ENTRY, addPhotosPatch, photosOf } from "@/lib/fieldwork";
+import { MAX_CAPTION, PHOTO_TAGS, notesOf, setNotePatch, tagLabel } from "@/lib/photo-notes";
+
+// Caption and tag under a photo, editable by people who can work on the line.
+function PhotoNote({ line, uris, uri, index, note, canEdit, onSaved }) {
+  const { user } = useAuth();
+  const [editing, setEditing] = useState(false);
+  const [caption, setCaption] = useState(note?.caption || "");
+  const [tag, setTag] = useState(note?.tag || "");
+  const [saving, setSaving] = useState(false);
+  const open = () => {
+    setCaption(note?.caption || "");
+    setTag(note?.tag || "");
+    setEditing(true);
+  };
+  const save = async () => {
+    setSaving(true);
+    try {
+      // Merge with the latest copy of the line so two people captioning different photos don't clash.
+      const fresh = await base44.entities.ServiceLine.get(line.id).catch(() => line);
+      const patch = setNotePatch(fresh, photosOf(fresh), uri, { caption, tag }, user);
+      await base44.entities.ServiceLine.update(line.id, patch);
+      onSaved(patch.photo_notes);
+      setEditing(false);
+      notify("Photo details saved");
+    } catch (e) {
+      notify(e?.message || "Couldn't save the photo details. Try again.", "error");
+    } finally {
+      setSaving(false);
+    }
+  };
+  if (editing) {
+    return (
+      <div className="photo-note-form">
+        <select aria-label={`Tag for photo ${index + 1}`} value={tag} onChange={(e) => setTag(e.target.value)}>
+          <option value="">No tag</option>
+          {PHOTO_TAGS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+        </select>
+        <textarea
+          aria-label={`Caption for photo ${index + 1}`}
+          rows={2}
+          maxLength={MAX_CAPTION}
+          value={caption}
+          placeholder="What does this photo show?"
+          onChange={(e) => setCaption(e.target.value)}
+        />
+        <span className="row-actions">
+          <button type="button" className="btn btn--sm btn--primary" disabled={saving} onClick={save}>{saving ? "Saving…" : "Save"}</button>
+          <button type="button" className="btn btn--sm" disabled={saving} onClick={() => setEditing(false)}>Cancel</button>
+          <small className="muted">{caption.length}/{MAX_CAPTION}</small>
+        </span>
+      </div>
+    );
+  }
+  return (
+    <div className="photo-note">
+      {note?.tag && <span className="tag photo-tag">{tagLabel(note.tag)}</span>}
+      {note?.caption && <p>{note.caption}</p>}
+      {note?.edited_by && <small className="muted block">Edited by {note.edited_by}</small>}
+      {canEdit && uris.includes(uri) && (
+        <button type="button" className="linkbtn photo-note-edit" onClick={open} aria-label={`${note?.caption || note?.tag ? "Edit" : "Add"} caption for photo ${index + 1}`}>
+          <Pencil size={12} /> {note?.caption || note?.tag ? "Edit caption" : "Add caption"}
+        </button>
+      )}
+    </div>
+  );
+}
 
 // Photos are private files: each view gets short-lived signed links.
-export function GalleryBody({ uris, lineId, canRemove, onRemoved }) {
+export function GalleryBody({ uris, lineId, canRemove, onRemoved, line, canEdit = false, onNotesChanged }) {
+  const [notes, setNotes] = useState(() => notesOf(line));
+  useEffect(() => setNotes(notesOf(line)), [line]);
   const remove = useServerFn(removeLinePhoto);
   const [confirm, setConfirm] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -49,6 +117,20 @@ export function GalleryBody({ uris, lineId, canRemove, onRemoved }) {
           ) : (
             <div className="gallery-missing">Photo {i + 1} couldn&apos;t load</div>
           )}
+          {line && (
+            <PhotoNote
+              line={line}
+              uris={uris}
+              uri={uris[i]}
+              index={i}
+              note={notes[uris[i]]}
+              canEdit={canEdit}
+              onSaved={(list) => {
+                setNotes(notesOf({ photo_notes: list }));
+                onNotesChanged?.();
+              }}
+            />
+          )}
           {canRemove && lineId && (
             confirm === uris[i] ? (
               <span className="gallery-remove">
@@ -67,7 +149,9 @@ export function GalleryBody({ uris, lineId, canRemove, onRemoved }) {
   );
 }
 
-export function PhotoGallery({ uris, title = "Photos", lineId, canRemove = false, onChanged }) {
+// line: pass it to show and edit captions and tags (canEdit). uris defaults to the line's photos.
+export function PhotoGallery({ uris: given, title = "Photos", lineId, canRemove = false, onChanged, line, canEdit = false }) {
+  const uris = given || photosOf(line);
   const [open, setOpen] = useState(false);
   const removed = (uri) => {
     if (uris.length <= 1) setOpen(false);
@@ -80,7 +164,9 @@ export function PhotoGallery({ uris, title = "Photos", lineId, canRemove = false
         <Camera size={13} /> {uris.length === 1 ? "1 photo" : `${uris.length} photos`}
       </button>
       <Modal open={open} title={title} onClose={() => setOpen(false)}>
-        <div className="form"><GalleryBody uris={uris} lineId={lineId} canRemove={canRemove} onRemoved={removed} /></div>
+        <div className="form">
+          <GalleryBody uris={uris} lineId={lineId || line?.id} canRemove={canRemove} onRemoved={removed} line={line} canEdit={canEdit} onNotesChanged={onChanged} />
+        </div>
       </Modal>
     </>
   );

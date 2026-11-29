@@ -117,7 +117,7 @@ function PhotoLibrary() {
               <tr key={line.id}>
                 <td>{system.name}</td>
                 <td>{line.address}</td>
-                <td><PhotoGallery uris={photosOf(line)} title={`Photos · ${line.address}`} lineId={line.id} canRemove onChanged={load} /></td>
+                <td><PhotoGallery line={line} title={`Photos · ${line.address}`} canRemove canEdit onChanged={load} /></td>
               </tr>
             ))}
           </tbody>
