@@ -7,7 +7,7 @@
     "team_id": { "type": "string", "title": "Team ID" },
     "owner_user_id": { "type": "string", "title": "Owner User ID" },
     "status": { "type": "string", "enum": ["trialing", "active", "past_due", "canceled"], "title": "Status" },
-    "plan": { "type": "string", "enum": ["starter", "operator", "portfolio"], "title": "Plan" },
+    "plan": { "type": "string", "enum": ["starter", "operator", "regional", "portfolio"], "title": "Plan" },
     "period": { "type": "string", "enum": ["month", "year"], "title": "Billing Period" },
     "trial_started_at": { "type": "string", "title": "Trial Started" },
     "trial_ends_at": { "type": "string", "title": "Trial Ends" },

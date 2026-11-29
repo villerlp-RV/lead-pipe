@@ -461,7 +461,8 @@
 .lcri-app .billing-status--warn .billing-status-h { color: var(--warn); }
 .lcri-app .billing-status-h h2 { color: var(--ink); }
 .lcri-app .plans-h { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-.lcri-app .bill-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.lcri-app .bill-plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1100px) { .lcri-app .bill-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .lcri-app .bill-plan { border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
 .lcri-app .bill-plan--pick { border-color: var(--water); box-shadow: 0 0 0 1px var(--water); }
 .lcri-app .bill-plan .btn { margin-top: auto; justify-content: center; }

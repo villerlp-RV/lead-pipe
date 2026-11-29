@@ -4,7 +4,7 @@ import { CheckCircle2, CreditCard, Lock } from "lucide-react";
 import { useData } from "@/lib/DataContext";
 import { notify } from "@/components/lcri/notify";
 import { cancelSubscription, confirmCheckout, startCheckout } from "@/lib/server-fns";
-import { PLANS, TRIAL_DAYS, billableSystems, dollars } from "@/lib/billing";
+import { PLANS, TRIAL_DAYS, annualSaving, billableSystems, dollars } from "@/lib/billing";
 import { formatDate } from "@/lib/lcri";
 
 const SUPPORT = "support@linetally.com";
@@ -118,7 +118,7 @@ export default function Billing() {
             <h2 id="plans-h">{s.status === "trialing" ? "Choose a plan" : "Pick a plan to continue"}</h2>
             <div className="seg" role="group" aria-label="Billing period">
               <button type="button" aria-pressed={period === "month"} onClick={() => setPeriod("month")}>Monthly</button>
-              <button type="button" aria-pressed={period === "year"} onClick={() => setPeriod("year")}>Annual · 2 months free</button>
+              <button type="button" aria-pressed={period === "year"} onClick={() => setPeriod("year")}>Annual · save 16%</button>
             </div>
           </div>
           <div className="bill-plans">
@@ -128,10 +128,10 @@ export default function Billing() {
                 <div key={p.key} className={p.key === "operator" ? "bill-plan bill-plan--pick" : "bill-plan"}>
                   <h3>{p.label}</h3>
                   <div className="bill-price">
-                    <b>{dollars(period === "year" ? p.year / 12 : p.month)}</b>
-                    <span>/ month</span>
+                    <b>{dollars(period === "year" ? p.year : p.month)}</b>
+                    <span>{period === "year" ? "/ year" : "/ month"}</span>
                   </div>
-                  <small className="muted block">{period === "year" ? `${dollars(p.year)} billed yearly` : "Billed monthly"}</small>
+                  <small className="muted block">{period === "year" ? `Save ${dollars(annualSaving(p))} vs monthly` : "Billed monthly"}</small>
                   <p>Up to {p.limit} water systems · unlimited users</p>
                   <p className="muted">{p.fit}</p>
                   <button type="button" className={p.key === "operator" ? "btn btn--primary" : "btn"} disabled={!!busy || tooSmall} onClick={() => subscribe(p.key)}>
