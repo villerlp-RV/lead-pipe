@@ -143,7 +143,7 @@ export default function Billing() {
           </div>
           <p className="note">
             Secure checkout by Stripe. {s.status === "trialing" ? `Your ${TRIAL_DAYS}-day free trial carries over: the first charge is on the day it would have ended. ` : ""}
-            More than 50 systems? Email {SUPPORT} for a plan sized to your portfolio.
+            More than 149 systems? Email {SUPPORT} for a plan sized to your portfolio.
           </p>
         </section>
       )}
