@@ -6,6 +6,7 @@ import { useData } from "@/lib/DataContext";
 import { daysToDeadline } from "@/lib/lcri";
 import NotificationBell from "@/components/lcri/Notifications";
 import ThemeToggle from "@/components/ThemeToggle";
+import BillingBanner from "@/components/lcri/BillingBanner";
 import DemoVideoButton from "@/components/lcri/DemoVideo";
 
 const NAV = [
@@ -22,8 +23,8 @@ const NAV = [
 // App chrome for every signed-in page: brand, deadline countdown, account and section tabs.
 export default function AppShell({ children }) {
   const { user, logout } = useAuth();
-  const { loadError, reload, can } = useData();
-  const nav = [...NAV.filter((n) => !n.edit || can.edit), ...(can.admin ? [{ to: "/admin", label: "Admin" }] : [])];
+  const { loadError, reload, can, billing } = useData();
+  const nav = [...NAV.filter((n) => !n.edit || can.edit), ...(can.admin ? [{ to: "/admin", label: "Admin" }, { to: "/billing", label: "Billing" }] : [])];
   const days = daysToDeadline();
   const { online, summary, syncing } = useOffline();
 
@@ -71,6 +72,7 @@ export default function AppShell({ children }) {
         </nav>
       </header>
       <main className="in main">
+        <BillingBanner billing={billing} canManage={can.admin} />
         {loadError && (
           <div className="alert" role="alert">
             Couldn&apos;t load your water systems. Check your connection, then{" "}

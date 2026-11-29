@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth-middleware";
 import * as teams from "@/lib/team-service";
 import { sendOne } from "@/lib/email-service";
 import { myDigest } from "@/lib/digest-service";
+import * as billing from "@/lib/billing-service";
 import { getRequestUrl } from "@tanstack/react-start/server";
 
 // Team membership lives in User.team_id / User.team_role, which field-level
@@ -87,3 +88,24 @@ export const sendMyDigest = createServerFn({ method: "POST" })
     }
     return myDigest(admin(context), context.getBase44(), context.user, { appUrl });
   });
+
+// ---- Billing (Stripe through Base44 payments; see src/lib/billing-service.js)
+const payments = (context) => context.getBase44().asServiceRole;
+
+export const getBilling = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(({ context }) => billing.overview(payments(context), context.user));
+
+export const startCheckout = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ plan: z.enum(["starter", "operator", "portfolio"]), period: z.enum(["month", "year"]) }))
+  .handler(({ data, context }) => billing.startCheckout(payments(context), context.user, data));
+
+export const confirmCheckout = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ checkoutId: z.string().min(3).max(300) }))
+  .handler(({ data, context }) => billing.confirm(payments(context), context.user, data));
+
+export const cancelSubscription = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(({ context }) => billing.cancel(payments(context), context.user));

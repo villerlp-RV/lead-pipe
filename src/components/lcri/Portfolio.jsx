@@ -9,6 +9,8 @@ import SystemForm from "@/components/lcri/SystemForm";
 import ReportButton from "@/components/lcri/ReportButton";
 import { portfolioReport } from "@/lib/report";
 import DemoVideoButton from "@/components/lcri/DemoVideo";
+import { canAddSystem } from "@/lib/billing";
+import { Link } from "@tanstack/react-router";
 import { FilterBar } from "@/components/lcri/FilterBar";
 import { EMPTY_SYSTEM_FILTER, filterSystems, isFiltered, statesOf } from "@/lib/filters";
 import {
@@ -17,7 +19,8 @@ import {
 } from "@/lib/lcri";
 
 export default function Portfolio() {
-  const { systems, loading, reload, teamId, can } = useData();
+  const { systems, loading, reload, teamId, can, billing } = useData();
+  const atLimit = !!billing?.state && !billing.state.locked && !canAddSystem(billing.state, systems);
   const navigate = useNavigate();
   const [filter, setFilter] = useState(EMPTY_SYSTEM_FILTER);
   const setF = (k) => (v) => setFilter((f) => ({ ...f, [k]: v }));
@@ -95,10 +98,17 @@ export default function Portfolio() {
               Remove example data
             </button>
           )}
-          {can.write && (
+          {can.write && !atLimit && (
             <button type="button" className="btn btn--primary" onClick={() => setAdding(true)}>
               <Plus size={16} /> Add system
             </button>
+          )}
+          {can.write && atLimit && (
+            can.admin ? (
+              <Link className="btn btn--primary" to="/billing" title={`Your plan covers ${billing.state.limit} water systems`}>Upgrade to add systems</Link>
+            ) : (
+              <span className="muted">Your plan covers {billing.state.limit} systems. Ask your team owner to upgrade.</span>
+            )
           )}
         </div>
       </div>
