@@ -3,6 +3,8 @@ import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { teamIdOf, teamRoleOf } from "@/lib/team";
 import { permissionsOf } from "@/lib/permissions";
+import { useServerFn } from "@tanstack/react-start";
+import { getBilling } from "@/lib/server-fns";
 
 const DataContext = createContext(null);
 
@@ -22,7 +24,26 @@ export function DataProvider({ children }) {
   const { user } = useAuth();
   const teamId = teamIdOf(user);
   const teamRole = teamRoleOf(user);
-  const can = useMemo(() => permissionsOf(user), [user]);
+  // Billing: the free trial or subscription. When it has lapsed the app is
+  // read-only (view and download still work), but the owner can still subscribe.
+  const fetchBilling = useServerFn(getBilling);
+  const [billing, setBilling] = useState(null);
+  const reloadBilling = useCallback(async () => {
+    if (!user?.id) return;
+    try {
+      const b = await fetchBilling();
+      if (b?.state) setBilling(b);
+    } catch {
+      /* keep the last known state */
+    }
+  }, [fetchBilling, user?.id]);
+  useEffect(() => {
+    reloadBilling();
+  }, [reloadBilling, teamId]);
+  const can = useMemo(() => {
+    const p = permissionsOf(user);
+    return billing?.state?.locked ? { ...p, write: false, edit: false } : p;
+  }, [user, billing]);
   const [systems, setSystems] = useState(null);
   const [loadError, setLoadError] = useState(false);
   // Bumped whenever service lines change anywhere (this device or another), so
@@ -105,8 +126,8 @@ export function DataProvider({ children }) {
   );
 
   const value = useMemo(
-    () => ({ systems, loading: systems === null, loadError, reload, updateSystem, teamId, teamRole, can, lineVersion, live, bumpLines }),
-    [systems, loadError, reload, updateSystem, teamId, teamRole, can, lineVersion, live, bumpLines]
+    () => ({ systems, loading: systems === null, loadError, reload, updateSystem, teamId, teamRole, can, billing, reloadBilling, lineVersion, live, bumpLines }),
+    [systems, loadError, reload, updateSystem, teamId, teamRole, can, billing, reloadBilling, lineVersion, live, bumpLines]
   );
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

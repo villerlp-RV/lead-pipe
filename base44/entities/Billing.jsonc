@@ -1,0 +1,32 @@
+{
+  "name": "Billing",
+  "type": "object",
+  "description": "One per team (or personal account): free trial dates and the Stripe subscription. Written only by server functions (service role); team members can read their team's record.",
+  "properties": {
+    "scope_key": { "type": "string", "title": "Scope", "description": "team:<team id> or user:<user id>" },
+    "team_id": { "type": "string", "title": "Team ID" },
+    "owner_user_id": { "type": "string", "title": "Owner User ID" },
+    "status": { "type": "string", "enum": ["trialing", "active", "past_due", "canceled"], "title": "Status" },
+    "plan": { "type": "string", "enum": ["starter", "operator", "portfolio"], "title": "Plan" },
+    "period": { "type": "string", "enum": ["month", "year"], "title": "Billing Period" },
+    "trial_started_at": { "type": "string", "title": "Trial Started" },
+    "trial_ends_at": { "type": "string", "title": "Trial Ends" },
+    "subscription_id": { "type": "string", "title": "Stripe Subscription ID" },
+    "checkout_id": { "type": "string", "title": "Last Checkout ID" },
+    "buyer_email": { "type": "string", "title": "Billing Email" },
+    "cancel_at_period_end": { "type": "boolean", "title": "Cancels at Period End", "default": false },
+    "last_checked_at": { "type": "string", "title": "Last Checked With Stripe" }
+  },
+  "required": ["scope_key", "status"],
+  "rls": {
+    "read": {
+      "$or": [
+        { "$and": [{ "data.team_id": "{{user.data.team_id}}" }, { "data.team_id": { "$ne": null } }] },
+        { "data.owner_user_id": "{{user.id}}" }
+      ]
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

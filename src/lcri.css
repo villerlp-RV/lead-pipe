@@ -450,3 +450,21 @@
 .lcri-app .camera-stamp { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px); display: flex; flex-direction: column; gap: 1px; padding: 7px 10px; border-radius: 8px; background: rgb(10 16 20 / .58); color: #fff; font-size: .78rem; line-height: 1.3; pointer-events: none; text-shadow: 0 1px 2px rgb(0 0 0 / .6); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 .lcri-app .camera-stamp b { font-size: .86rem; }
 .lcri-app .camera-stamp span { color: rgb(255 255 255 / .88); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Billing */
+.lcri-app .bill-banner { margin-bottom: 16px; padding: 10px 14px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--water) 40%, var(--line)); background: color-mix(in srgb, var(--water) 9%, var(--surface)); font-size: .92rem; }
+.lcri-app .bill-banner--warn { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--surface)); }
+.lcri-app .bill-banner--locked { border-color: var(--crit); background: color-mix(in srgb, var(--crit) 10%, var(--surface)); }
+.lcri-app .billing-status { display: flex; flex-direction: column; gap: 8px; }
+.lcri-app .billing-status-h { display: flex; align-items: center; gap: 10px; color: var(--water); }
+.lcri-app .billing-status--locked .billing-status-h { color: var(--crit); }
+.lcri-app .billing-status--warn .billing-status-h { color: var(--warn); }
+.lcri-app .billing-status-h h2 { color: var(--ink); }
+.lcri-app .plans-h { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.lcri-app .bill-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.lcri-app .bill-plan { border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
+.lcri-app .bill-plan--pick { border-color: var(--water); box-shadow: 0 0 0 1px var(--water); }
+.lcri-app .bill-plan .btn { margin-top: auto; justify-content: center; }
+.lcri-app .bill-price b { font-family: var(--f-display); font-size: 2rem; }
+.lcri-app .bill-price span { color: var(--muted); margin-left: 4px; }
+@media (max-width: 760px) { .lcri-app .bill-plans { grid-template-columns: 1fr; } }
