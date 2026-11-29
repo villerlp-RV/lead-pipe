@@ -9,7 +9,7 @@ test("plans match the website", () => {
   assert.deepEqual(PLANS.map((p) => [p.key, p.limit, dollars(p.month), dollars(p.year)]), [
     ["starter", 5, "$149", "$1,490"],
     ["operator", 20, "$399", "$3,990"],
-    ["portfolio", 50, "$799", "$7,990"],
+    ["portfolio", 50, "$999", "$9,990"],
   ]);
 });
 
