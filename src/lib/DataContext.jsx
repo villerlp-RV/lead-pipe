@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { base44 } from "@/api/base44Client";
+import { filterAll } from "@/lib/paging";
 import { useAuth } from "@/lib/AuthContext";
 import { teamIdOf, teamRoleOf } from "@/lib/team";
 import { permissionsOf } from "@/lib/permissions";
@@ -54,8 +55,7 @@ export function DataProvider({ children }) {
 
   const reload = useCallback(async () => {
     try {
-      const res = await base44.entities.WaterSystem.list({ sort: "name", limit: 500 });
-      setSystems(unwrap(res));
+      setSystems(await filterAll(base44.entities.WaterSystem, {}, { sort: "name" }));
       setLoadError(false);
     } catch {
       setLoadError(true);
@@ -133,6 +133,12 @@ export function DataProvider({ children }) {
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
 
-export async function linesFor(systemId, limit = 500) {
-  return unwrap(await base44.entities.ServiceLine.filter({ system_id: systemId }, { sort: "address", limit }));
+// Every line in a system, however many, a cursor page at a time.
+// limit: just the first N (a preview). onPage: show rows as they arrive.
+export async function linesFor(systemId, { limit, onPage } = {}) {
+  if (limit) return unwrap(await base44.entities.ServiceLine.filter({ system_id: systemId }, { sort: "address", limit }));
+  return filterAll(base44.entities.ServiceLine, { system_id: systemId }, { sort: "address", onPage });
 }
+
+// Every matching line across systems (field work, email).
+export const allLines = (query, opts) => filterAll(base44.entities.ServiceLine, query, opts);

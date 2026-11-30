@@ -94,7 +94,7 @@ function PhotoLibrary() {
   const load = useCallback(async () => {
     const list = systems || [];
     const perSystem = await Promise.all(
-      list.map((s) => linesFor(s.id, 1000).then((lines) => lines.filter((l) => photosOf(l).length).map((l) => ({ system: s, line: l }))).catch(() => []))
+      list.map((s) => linesFor(s.id).then((lines) => lines.filter((l) => photosOf(l).length).map((l) => ({ system: s, line: l }))).catch(() => []))
     );
     setRows(perSystem.flat());
   }, [systems]);

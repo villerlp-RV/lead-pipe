@@ -38,7 +38,7 @@ export default function ImportLines({ system, teamId, onDone, updateSystem }) {
     if (file.size > 5 * 1024 * 1024) return notify("That file is over 5 MB. Split it and import in parts.", "error");
     setReading(true);
     try {
-      const [text, existing] = await Promise.all([file.text(), linesFor(system.id, 10000)]);
+      const [text, existing] = await Promise.all([file.text(), linesFor(system.id)]);
       const p = planImport(text, existing.map((l) => l.address));
       setPlan(p);
       setFileName(file.name);
