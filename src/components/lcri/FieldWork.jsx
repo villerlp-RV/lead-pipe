@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { CheckCircle2, CloudOff, MapPin, RefreshCw, Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
-import { unwrap, useData } from "@/lib/DataContext";
+import { allLines, unwrap, useData } from "@/lib/DataContext";
 import { notify } from "@/components/lcri/notify";
 import { MaterialCell, NonLeadTypeSelect } from "@/components/lcri/pipe-bits";
 import { CONNECTORS, materialText } from "@/lib/pipes";
@@ -197,7 +197,7 @@ function MyWork() {
     const key = `my-work:${user.id}`;
     try {
       const [o, d] = await Promise.all([
-        base44.entities.ServiceLine.filter({ assigned_to: user.id, assignment_status: "open" }, { sort: "address", limit: 500 }),
+        allLines({ assigned_to: user.id, assignment_status: "open" }, { sort: "address" }),
         base44.entities.ServiceLine.filter({ assigned_to: user.id, assignment_status: "done" }, { sort: "-completed_at", limit: 10 }),
       ]);
       const snapshot = { open: unwrap(o), done: unwrap(d), systems: (systems || []).map((s) => ({ id: s.id, name: s.name })), at: new Date().toISOString() };
@@ -309,7 +309,7 @@ function Everyone() {
   const load = useCallback(async () => {
     try {
       const [o, d] = await Promise.all([
-        base44.entities.ServiceLine.filter({ assignment_status: "open" }, { sort: "address", limit: 1000 }),
+        allLines({ assignment_status: "open" }, { sort: "address" }),
         base44.entities.ServiceLine.filter({ assignment_status: "done" }, { sort: "-completed_at", limit: 50 }),
       ]);
       setLines([...unwrap(o), ...unwrap(d)]);

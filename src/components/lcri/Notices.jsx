@@ -34,7 +34,7 @@ export default function Notices() {
     let active = true;
     setSample(null);
     if (!preview) return undefined;
-    linesFor(preview.id, 50)
+    linesFor(preview.id, { limit: 50 })
       .then((rows) => {
         if (!active) return;
         setSample((rows || []).find((r) => r.material !== "non_lead") || null);

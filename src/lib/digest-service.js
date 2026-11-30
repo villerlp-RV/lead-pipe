@@ -3,14 +3,15 @@
 // the Monday workflow (all teams) or for one signed-in user on request.
 import { digestEmail, digestRecipients } from "./notifications.js";
 import { teamIdOf } from "./team.js";
+import { filterAll } from "./paging.js";
 
 const unwrap = (res) => (Array.isArray(res) ? res : res?.items ?? []);
 
 async function scopeData(admin, scope) {
   const q = scope.teamId ? { team_id: scope.teamId } : { team_id: null, created_by_id: scope.userId };
   const [systems, lines, profiles] = await Promise.all([
-    admin.entities.WaterSystem.filter(q, { limit: 1000 }).then(unwrap),
-    admin.entities.ServiceLine.filter(q, { limit: 5000 }).then(unwrap),
+    filterAll(admin.entities.WaterSystem, q),
+    filterAll(admin.entities.ServiceLine, q),
     admin.entities.CompanyProfile.filter({ team_id: scope.teamId ?? null, ...(scope.teamId ? {} : { created_by_id: scope.userId }) }, { limit: 1 }).then(unwrap).catch(() => []),
   ]);
   return { systems, lines, profile: profiles[0] || null };
@@ -20,7 +21,7 @@ async function scopeData(admin, scope) {
 // personal accounts with systems.
 export async function planDigests(admin, { appUrl, now = new Date() }) {
   const out = [];
-  const teams = await admin.entities.Team.list({ limit: 1000 }).then(unwrap);
+  const teams = await filterAll(admin.entities.Team, {});
   for (const team of teams) {
     const recipients = digestRecipients(await admin.entities.User.filter({ team_id: team.id }, { limit: 500 }).then(unwrap));
     if (!recipients.length) continue;
@@ -28,7 +29,7 @@ export async function planDigests(admin, { appUrl, now = new Date() }) {
     if (!data.systems.length) continue;
     for (const r of recipients) out.push({ to: r.email, ...digestEmail({ ...data, recipient: r, appUrl, now }) });
   }
-  const solo = digestRecipients(await admin.entities.User.filter({ team_id: null }, { limit: 1000 }).then(unwrap).catch(() => []));
+  const solo = digestRecipients(await filterAll(admin.entities.User, { team_id: null }).catch(() => []));
   for (const u of solo) {
     const data = await scopeData(admin, { userId: u.id });
     if (data.systems.length) out.push({ to: u.email, ...digestEmail({ ...data, recipient: u, appUrl, now }) });

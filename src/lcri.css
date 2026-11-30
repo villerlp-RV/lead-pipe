@@ -215,6 +215,9 @@
 .lcri-app td.sel input { width: 18px; height: 18px; accent-color: var(--water); }
 .lcri-app tr.is-selected { background: color-mix(in srgb, var(--water) 8%, var(--surface)); }
 .lcri-app .assign-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: color-mix(in srgb, var(--water) 10%, var(--surface)); }
+.lcri-app .pager { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); }
+.lcri-app .pager-jump { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.lcri-app .pager-jump select { width: auto; padding: 4px 8px; }
 .lcri-app .assign-cell { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; max-width: 260px; }
 .lcri-app .assign-cell small { flex-basis: 100%; }
 .lcri-app .photo-link { display: inline-flex; align-items: center; gap: 4px; font-size: .85rem; }

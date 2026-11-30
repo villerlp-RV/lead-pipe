@@ -64,7 +64,7 @@ export default function Compliance() {
   useEffect(() => {
     let active = true;
     if (!systems) return undefined;
-    Promise.all(systems.map((s) => linesFor(s.id, 1000).catch(() => [])))
+    Promise.all(systems.map((s) => linesFor(s.id).catch(() => [])))
       .then((all) => active && setLines(all.flat()));
     return () => {
       active = false;

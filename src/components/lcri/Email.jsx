@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { AlertTriangle, Mail, Send, Square } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
-import { linesFor, unwrap, useData } from "@/lib/DataContext";
+import { allLines, linesFor, unwrap, useData } from "@/lib/DataContext";
 import { useCompanyProfile } from "@/lib/useCompanyProfile";
 import { useMembers } from "@/components/lcri/useMembers";
 import { useSender } from "@/components/lcri/useSender";
@@ -104,7 +104,7 @@ function Customers({ systems, profile }) {
 
   useEffect(() => {
     let active = true;
-    Promise.all(systems.map((s) => linesFor(s.id, 2000).then((l) => [s.id, l]).catch(() => [s.id, []]))).then((pairs) => active && setLines(Object.fromEntries(pairs)));
+    Promise.all(systems.map((s) => linesFor(s.id).then((l) => [s.id, l]).catch(() => [s.id, []]))).then((pairs) => active && setLines(Object.fromEntries(pairs)));
     return () => { active = false; };
   }, [systems]);
 
@@ -195,7 +195,7 @@ function Clients({ systems, profile, user, can }) {
       const to = recipients(s);
       if (!to.length) continue;
       const build = async () => {
-        const lines = await linesFor(s.id, 1000);
+        const lines = await linesFor(s.id);
         const files = [];
         if (types.includes("system")) files.push(await pdfAttachment(systemReport(s, lines, profile, { preparedBy })));
         if (types.includes("plan")) files.push(await pdfAttachment(replacementPlan(s, lines, profile, { preparedBy })));
@@ -265,7 +265,7 @@ function Team({ systems, profile }) {
   const [selected, setSelected] = useState(new Set());
   useEffect(() => {
     let active = true;
-    base44.entities.ServiceLine.filter({ assignment_status: "open" }, { limit: 2000 }).then(unwrap).then((l) => active && setLines(l)).catch(() => active && setLines([]));
+    allLines({ assignment_status: "open" }).then((l) => active && setLines(l)).catch(() => active && setLines([]));
     return () => { active = false; };
   }, []);
   const techs = useMemo(() => planAssignments(lines || [], systems, members), [lines, systems, members]);
@@ -335,7 +335,7 @@ function State({ systems, profile, saveProfile, canSaveProfile, user }) {
     const build = async () => {
       const files = [{ filename: csvName, content: textToBase64(stateCsv(inState)) }];
       if (withPdf) {
-        const lines = (await Promise.all(inState.map((s) => linesFor(s.id, 1000).catch(() => [])))).flat();
+        const lines = (await Promise.all(inState.map((s) => linesFor(s.id).catch(() => [])))).flat();
         files.push(await pdfAttachment(complianceReport(inState, lines, letterhead(profile), { preparedBy })));
       }
       return files;

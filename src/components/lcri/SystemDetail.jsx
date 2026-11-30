@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Check, Pencil, Plus, Trash2, UserPlus } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -14,6 +14,7 @@ import { FilterBar } from "@/components/lcri/FilterBar";
 import { EMPTY_LINE_FILTER, LINE_FILTER_OPTIONS, filterLines, isFiltered } from "@/lib/filters";
 import { ConnectorCell, LineDetails, MaterialCell, NonLeadTypeSelect } from "@/components/lcri/pipe-bits";
 import { connectorSummary } from "@/lib/pipes";
+import { pageSlice } from "@/lib/paging";
 import { assignedNote } from "@/lib/notifications";
 import { replacementPlan, systemReport } from "@/lib/report";
 import { AddLinePhotos, AssignmentCell, PhotoGallery } from "@/components/lcri/field-bits";
@@ -100,6 +101,30 @@ function AddLineForm({ onAdd }) {
   );
 }
 
+// "101–200 of 2,350 · ‹ Prev  Page 2 of 24  Next ›"
+function Pager({ view, total, onPage }) {
+  return (
+    <nav className="card-sub pager" aria-label="Service line pages">
+      <span className="muted">
+        {fmt(view.from)}–{fmt(view.to)} of {fmt(total)}
+      </span>
+      <span className="row-actions">
+        <button type="button" className="btn btn--sm" disabled={view.page === 1} onClick={() => onPage(1)} aria-label="First page">«</button>
+        <button type="button" className="btn btn--sm" disabled={view.page === 1} onClick={() => onPage(view.page - 1)}>‹ Prev</button>
+        <label className="pager-jump">
+          Page{" "}
+          <select value={view.page} onChange={(e) => onPage(Number(e.target.value))} aria-label="Go to page">
+            {Array.from({ length: view.pages }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
+          </select>{" "}
+          of {fmt(view.pages)}
+        </label>
+        <button type="button" className="btn btn--sm" disabled={view.page === view.pages} onClick={() => onPage(view.page + 1)}>Next ›</button>
+        <button type="button" className="btn btn--sm" disabled={view.page === view.pages} onClick={() => onPage(view.pages)} aria-label="Last page">»</button>
+      </span>
+    </nav>
+  );
+}
+
 export default function SystemDetail({ id }) {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -115,16 +140,34 @@ export default function SystemDetail({ id }) {
   const [scheduled, setScheduled] = useState("");
   const [completed, setCompleted] = useState("");
   const [lineFilter, setLineFilter] = useState(EMPTY_LINE_FILTER);
-  const setF = (k) => (v) => setLineFilter((f) => ({ ...f, [k]: v }));
+  const [page, setPage] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const setF = (k) => (v) => {
+    setLineFilter((f) => ({ ...f, [k]: v }));
+    setPage(1);
+  };
+  const shownFor = useRef(null);
+  const tableTop = useRef(null);
 
+  // Every line, a page at a time. The first time a system opens, rows show as
+  // they arrive; later refreshes swap in the full list once it's loaded.
   const loadLines = useCallback(async () => {
+    const first = shownFor.current !== id;
+    if (first) setLines(null);
+    setLoadingMore(true);
     try {
-      setLines(await linesFor(id));
+      const all = await linesFor(id, { onPage: first ? (rows) => setLines(rows) : undefined });
+      shownFor.current = id;
+      setLines(all);
     } catch {
-      setLines([]);
+      setLines((prev) => (first ? [] : prev ?? []));
       notify("Couldn't load service lines.", "error");
+    } finally {
+      setLoadingMore(false);
     }
   }, [id]);
+
+  useEffect(() => setPage(1), [id]);
 
   // lineVersion changes when lines change on any device (see DataContext).
   useEffect(() => {
@@ -156,6 +199,11 @@ export default function SystemDetail({ id }) {
   const items = checklist(system);
   const shownLines = filterLines(lines || [], lineFilter);
   const filtering = isFiltered(lineFilter);
+  const view = pageSlice(shownLines, page);
+  const goPage = (p) => {
+    setPage(p);
+    tableTop.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
   const allShownSelected = shownLines.length > 0 && shownLines.every((l) => selected.has(l.id));
   const toggleShown = () =>
     setSelected((prev) => {
@@ -254,7 +302,8 @@ export default function SystemDetail({ id }) {
 
   const deleteSystem = async () => {
     try {
-      for (const l of lines || []) await base44.entities.ServiceLine.delete(l.id);
+      const all = await linesFor(system.id);
+      for (let i = 0; i < all.length; i += 10) await Promise.all(all.slice(i, i + 10).map((l) => base44.entities.ServiceLine.delete(l.id)));
       await base44.entities.WaterSystem.delete(system.id);
       await reload();
       notify(`${system.name} deleted`);
@@ -360,7 +409,7 @@ export default function SystemDetail({ id }) {
       <section className="card" aria-labelledby="lines-h">
         <div className="card-h">
           <b id="lines-h">Service lines</b>
-          <span className="muted">{lines ? `${fmt(lines.length)} on file of ${fmt(totalLines(system))} in inventory` : "Loading…"}</span>
+          <span className="muted" aria-live="polite">{lines ? `${loadingMore && !shownFor.current ? "Loading… " : ""}${fmt(lines.length)} on file of ${fmt(totalLines(system))} in inventory` : "Loading…"}</span>
         </div>
         {can.write && (
           <div className="card-sub add-row">
@@ -385,7 +434,10 @@ export default function SystemDetail({ id }) {
               total={fmt(lines.length)}
               noun="lines"
               active={filtering}
-              onClear={() => setLineFilter(EMPTY_LINE_FILTER)}
+              onClear={() => {
+                setLineFilter(EMPTY_LINE_FILTER);
+                setPage(1);
+              }}
             />
           </div>
         )}
@@ -406,20 +458,27 @@ export default function SystemDetail({ id }) {
             </span>
           </div>
         )}
-        <div className="tbl-wrap">
+        <div className="tbl-wrap" ref={tableTop}>
           <table>
             <thead>
               <tr>
                 {can.edit && (
                   <th className="sel">
-                    <input type="checkbox" checked={allShownSelected} onChange={toggleShown} disabled={!shownLines.length} aria-label={filtering ? "Select all shown lines" : "Select all lines"} />
+                    <input
+                      type="checkbox"
+                      checked={allShownSelected}
+                      onChange={toggleShown}
+                      disabled={!shownLines.length}
+                      aria-label={filtering ? `Select all ${fmt(shownLines.length)} matching lines` : `Select all ${fmt(shownLines.length)} lines`}
+                      title={view.pages > 1 ? `Selects all ${fmt(shownLines.length)} lines, on every page` : undefined}
+                    />
                   </th>
                 )}
                 <th>Address</th><th>Material</th><th>Connector</th><th>How identified</th><th>Field visit</th><th>Photos &amp; files</th><th>Record here</th>
               </tr>
             </thead>
             <tbody>
-              {shownLines.map((l) => (
+              {view.rows.map((l) => (
                 <tr key={l.id} className={selected.has(l.id) ? "is-selected" : undefined}>
                   {can.edit && (
                     <td className="sel">
@@ -449,13 +508,14 @@ export default function SystemDetail({ id }) {
             </tbody>
           </table>
         </div>
+        {view.pages > 1 && <Pager view={view} total={shownLines.length} onPage={goPage} />}
       </section>
 
       {can.edit && <div className="danger-zone">
         {confirmDelete ? (
           <span className="inline-form">
             <span>Delete {system.name} and its {fmt(lines?.length || 0)} line records?</span>
-            <button type="button" className="btn btn--danger btn--sm" onClick={deleteSystem}>Delete system</button>
+            <button type="button" className="btn btn--danger btn--sm" disabled={loadingMore} onClick={deleteSystem}>Delete system</button>
             <button type="button" className="btn btn--sm" onClick={() => setConfirmDelete(false)}>Keep it</button>
           </span>
         ) : (
